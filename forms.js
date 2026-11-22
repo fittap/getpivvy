@@ -1,4 +1,4 @@
-// The Home page forms: Get early access (it was Join the beta), Become a Founding Creator, and the brand waitlist.
+// The Home page forms, all three now the waitlist (0080_waitlist.sql): Join the waitlist (it was Get early access), Become a Founding Creator, and the brand waitlist.
 // Get early access: saves the email in Supabase (the beta_signups table). The site can only add
 // emails, never read them; the list is in the Supabase dashboard, Table Editor, beta_signups.
 // This key is Supabase's publishable key, which is safe to show on a web page.
@@ -38,7 +38,7 @@ form.addEventListener('submit', async (event) => {
   }
   if (looksLikeABot(form)) {
     form.reset();
-    show("You're on the list! We'll email you when your invite is ready.");
+    show("You're on the waitlist. Check your email.");
     return;
   }
   button.disabled = true;
@@ -56,7 +56,7 @@ form.addEventListener('submit', async (event) => {
     // 409 means the email is already on the list, which is fine.
     if (res.ok || res.status === 409) {
       form.reset();
-      show("You're on the list! We'll email you when your invite is ready.");
+      show("You're on the waitlist. Check your email.");
     } else if (await tooManySignups(res)) {
       show(TOO_MANY, true);
     } else {
@@ -111,7 +111,7 @@ creatorForm.addEventListener('submit', async (event) => {
   }
   if (looksLikeABot(creatorForm)) {
     creatorForm.reset();
-    showCreator('Thanks! We’ll be in touch soon.');
+    showCreator('You’re on the waitlist. Check your email.');
     return;
   }
   creatorButton.disabled = true;
@@ -129,7 +129,7 @@ creatorForm.addEventListener('submit', async (event) => {
     // 409 means this email already asked, which is fine.
     if (res.ok || res.status === 409) {
       creatorForm.reset();
-      showCreator('Thanks! We’ll be in touch soon.');
+      showCreator('You’re on the waitlist. Check your email.');
     } else if (await tooManySignups(res)) {
       showCreator(TOO_MANY, true);
     } else {
@@ -182,7 +182,7 @@ brandForm.addEventListener('submit', async (event) => {
   }
   if (looksLikeABot(brandForm)) {
     brandForm.reset();
-    showBrand('Thanks! We’ll be in touch soon.');
+    showBrand('You’re on the waitlist. Check your email.');
     return;
   }
   brandButton.disabled = true;
@@ -200,7 +200,7 @@ brandForm.addEventListener('submit', async (event) => {
     // 409 means this email is already on the waitlist, which is fine.
     if (res.ok || res.status === 409) {
       brandForm.reset();
-      showBrand('Thanks! We’ll be in touch soon.');
+      showBrand('You’re on the waitlist. Check your email.');
     } else if (await tooManySignups(res)) {
       showBrand(TOO_MANY, true);
     } else {
