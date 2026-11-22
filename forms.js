@@ -21,7 +21,7 @@ async function tooManySignups(res) {
 }
 const TOO_MANY = 'Too many sign ups from this connection. Please try again in an hour.';
 
-const THANKS = 'You’re on the list. Check your email.';
+const THANKS = 'You’re subscribed. Check your email and spam folder for your confirmation.';
 const form = document.getElementById('join-form');
 const input = document.getElementById('join-email');
 const type = document.getElementById('join-type');
