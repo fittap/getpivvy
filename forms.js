@@ -1,6 +1,8 @@
-// The Home page forms, all three now the waitlist (0080_waitlist.sql): Join the waitlist (it was Get early access), Become a Founding Creator, and the brand waitlist.
-// Get early access: saves the email in Supabase (the beta_signups table). The site can only add
-// emails, never read them; the list is in the Supabase dashboard, Table Editor, beta_signups.
+// The Home page forms, all three the waitlist (0080_waitlist.sql): the join box under the headline
+// (email plus Shopper, Creator, or Brand; 0081_quick_join.sql), Become a Founding Creator, and the
+// brand waitlist. Each saves to its own table: shoppers in beta_signups, creators in
+// creator_applications, brands in brand_waitlist. The site can only add, never read; the list is in
+// the Supabase dashboard, Table Editor (the waitlist view).
 // This key is Supabase's publishable key, which is safe to show on a web page.
 const SUPABASE_URL = 'https://vcmgnqhxerrbdcdkpgfi.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_XougXZvyG7jXKryZA-01Ww_fykRQ0V2';
@@ -19,10 +21,24 @@ async function tooManySignups(res) {
 }
 const TOO_MANY = 'Too many sign ups from this connection. Please try again in an hour.';
 
-const form = document.getElementById('beta-form');
-const input = document.getElementById('beta-email');
-const message = document.getElementById('beta-message');
+const THANKS = 'You’re on the list. Check your email.';
+const form = document.getElementById('join-form');
+const input = document.getElementById('join-email');
+const type = document.getElementById('join-type');
+const agreeRow = document.getElementById('join-agree-row');
+const agree = document.getElementById('join-agree');
+const message = document.getElementById('join-message');
 const button = form.querySelector('button');
+
+// Creators confirm they're 18 or older and agree to the rules, like the full creator form.
+type.addEventListener('change', () => { agreeRow.hidden = type.value !== 'creator'; });
+
+// What each choice saves, and where.
+const JOIN = {
+  shopper: { table: 'beta_signups', row: (email) => ({ email }) },
+  creator: { table: 'creator_applications', row: (email) => ({ email, agreed_rules: true }) },
+  brand: { table: 'brand_waitlist', row: (email) => ({ email }) },
+};
 
 function show(text, isError) {
   message.textContent = text;
@@ -36,27 +52,34 @@ form.addEventListener('submit', async (event) => {
     show('Please enter a valid email address.', true);
     return;
   }
+  if (type.value === 'creator' && !agree.checked) {
+    show('Please confirm you’re 18 or older and agree to the Community Rules.', true);
+    return;
+  }
+  const join = JOIN[type.value] || JOIN.shopper;
   if (looksLikeABot(form)) {
     form.reset();
-    show("You're on the waitlist. Check your email.");
+    agreeRow.hidden = true;
+    show(THANKS);
     return;
   }
   button.disabled = true;
   show('');
   try {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/beta_signups', {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/' + join.table, {
       method: 'POST',
       headers: {
         apikey: SUPABASE_KEY,
         'Content-Type': 'application/json',
         Prefer: 'return=minimal',
       },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify(join.row(email)),
     });
     // 409 means the email is already on the list, which is fine.
     if (res.ok || res.status === 409) {
       form.reset();
-      show("You're on the waitlist. Check your email.");
+      agreeRow.hidden = true;
+      show(THANKS);
     } else if (await tooManySignups(res)) {
       show(TOO_MANY, true);
     } else {
@@ -70,7 +93,7 @@ form.addEventListener('submit', async (event) => {
 });
 
 // Become a Founding Creator: saves the request in Supabase (the creator_applications table).
-// Like the beta list, the site can only add requests, never read them; they're in the
+// Like the join box, the site can only add requests, never read them; they're in the
 // Supabase dashboard, Table Editor, creator_applications.
 const creatorForm = document.getElementById('creator-form');
 const creatorEmail = document.getElementById('creator-email');
@@ -111,7 +134,7 @@ creatorForm.addEventListener('submit', async (event) => {
   }
   if (looksLikeABot(creatorForm)) {
     creatorForm.reset();
-    showCreator('You’re on the waitlist. Check your email.');
+    showCreator(THANKS);
     return;
   }
   creatorButton.disabled = true;
@@ -129,7 +152,7 @@ creatorForm.addEventListener('submit', async (event) => {
     // 409 means this email already asked, which is fine.
     if (res.ok || res.status === 409) {
       creatorForm.reset();
-      showCreator('You’re on the waitlist. Check your email.');
+      showCreator(THANKS);
     } else if (await tooManySignups(res)) {
       showCreator(TOO_MANY, true);
     } else {
@@ -182,7 +205,7 @@ brandForm.addEventListener('submit', async (event) => {
   }
   if (looksLikeABot(brandForm)) {
     brandForm.reset();
-    showBrand('You’re on the waitlist. Check your email.');
+    showBrand(THANKS);
     return;
   }
   brandButton.disabled = true;
@@ -200,7 +223,7 @@ brandForm.addEventListener('submit', async (event) => {
     // 409 means this email is already on the waitlist, which is fine.
     if (res.ok || res.status === 409) {
       brandForm.reset();
-      showBrand('You’re on the waitlist. Check your email.');
+      showBrand(THANKS);
     } else if (await tooManySignups(res)) {
       showBrand(TOO_MANY, true);
     } else {

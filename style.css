@@ -71,6 +71,26 @@ main { padding: 48px 0 64px; }
 .beta { scroll-margin-top: 24px; }
 .hero-logo { width: 120px; height: 120px; border-radius: 28px; display: block; margin: 0 auto 24px; }
 
+/* Home: the join box under the headline (email, Shopper / Creator / Brand, and Join). */
+.who { max-width: 560px; margin: 24px auto 0; }
+.who p { margin: 0 0 6px; }
+.join { max-width: 520px; margin: 20px auto 0; text-align: left; }
+.join-row { display: flex; gap: 8px; }
+.join input[type=email], .join select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+  border-radius: 999px; padding: 12px 18px; }
+.join input[type=email] { flex: 1; min-width: 0; }
+.join select { flex: none; -webkit-appearance: none; appearance: none; padding-right: 36px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(135deg, var(--text) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+.join input:focus, .join select:focus { outline: 2px solid var(--text); outline-offset: 1px; }
+.join .button { flex: none; }
+.join .check { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; font-size: 15px; cursor: pointer; }
+.join .check[hidden] { display: none; }
+.join .check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.hero .message { min-height: 1.6em; margin: 12px 0 0; font-weight: 600; }
+.hero .message.error { color: var(--error); }
+.hero .note { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+
 /* Home: three phone screenshots side by side (stacked on small screens). */
 .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 48px 0; }
 .shot { margin: 0; text-align: center; }
@@ -118,5 +138,8 @@ footer .links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   .shots { grid-template-columns: 1fr; max-width: 300px; margin-left: auto; margin-right: auto; }
   .steps { grid-template-columns: 1fr; }
   .beta form { flex-direction: column; }
+  .join-row { flex-wrap: wrap; }
+  .join input[type=email] { flex: 1 1 100%; }
+  .join select { flex: 1; }
   main { padding: 32px 0 48px; }
 }
