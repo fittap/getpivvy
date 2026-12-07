@@ -1,0 +1,9 @@
+# getpivvy.com on Netlify (December 2026). The site is plain files in this folder, with no build
+# step, plus two small programs in netlify/edge-functions:
+#   web-page.ts  the public pages at getpivvy.com/@username
+#   web-go.ts    the Shop buttons on those pages (getpivvy.com/go/...)
+# Each program says which addresses it answers at the bottom of its file (config.path).
+# The one secret, PIVVY_WEB_CLICK_KEY, is in Netlify: Project configuration, Environment variables.
+
+[build]
+  publish = "."

@@ -1,0 +1,87 @@
+/* Public Pivvy pages at getpivvy.com/@username (netlify/edge-functions/web-page.ts). The same look
+   as the rest of the site (style.css, which this builds on): white and black, the one soft nude for
+   the Founding Creator badge, Playfair Display only for headings and the name, everything else in
+   the phone's clean sans serif. One narrow column, like the app's cards. */
+
+.web-page { background: var(--bg); }
+.web-top { display: flex; justify-content: center; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.web-main { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
+
+/* "Get matched with creators built like you." */
+.get-matched { display: block; width: 100%; text-align: center; padding: 14px 20px; font-size: 16px; line-height: 1.35; }
+.app-note { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0 0; }
+.button.outline { background: transparent; color: var(--text); border: 1px solid var(--text); }
+
+/* The profile. */
+.profile { text-align: center; margin: 28px 0 8px; }
+.avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 14px;
+          border: 1px solid var(--border); background: var(--card); }
+.avatar.initial { display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 40px; }
+.profile .name { font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.2; margin: 0 0 6px; overflow-wrap: anywhere; }
+.profile .handle { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
+.profile .bio { margin: 8px auto 0; max-width: 440px; white-space: pre-line; overflow-wrap: anywhere; }
+.profile .link { margin: 6px 0 0; font-size: 15px; }
+.count-line { font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin: 12px 0 0; }
+
+.founding, .brand-badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase;
+                          border-radius: 999px; padding: 3px 9px; vertical-align: middle; }
+.founding { background: var(--nude); color: #000000; }
+.brand-badge { background: #000000; color: #FFFFFF; }
+
+/* MEASUREMENTS and USUAL SIZES. */
+.measures { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; margin: 18px 0 0; padding: 14px 16px;
+            border: 1px solid var(--border); border-radius: 18px; }
+.measures .label { margin: 0 0 6px; font-size: 11px; }
+.measures dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 0; }
+.measures dt { font-size: 11px; color: var(--muted); }
+.measures dd { margin: 0; font-weight: 700; font-size: 17px; }
+
+/* Posts. */
+.posts { margin-top: 28px; }
+.post { margin: 0 0 36px; }
+.frame { position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 18px; background: #F2F2F2; }
+.frame img, .frame video { display: block; }
+.frame .fill { width: 100%; height: 100%; object-fit: cover; }
+.frame .placed { position: absolute; max-width: none; object-fit: cover; }
+.carousel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; border-radius: 18px; scrollbar-width: none; }
+.carousel::-webkit-scrollbar { display: none; }
+.carousel .frame { flex: 0 0 100%; scroll-snap-align: start; }
+.count { font-size: 12px; color: var(--muted); text-align: center; margin: 6px 0 0; }
+.sound { position: absolute; right: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
+         background: rgba(0, 0, 0, 0.45) url("images/sound-off.svg") center / 18px no-repeat; }
+.sound[aria-pressed="true"] { background-image: url("images/sound-on.svg"); }
+
+.info { padding: 12px 2px 0; }
+.kicker { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+.headline { font-size: 19px; font-weight: 700; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
+.who { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+.item { margin-top: 10px; }
+.item + .item { border-top: 1px solid var(--border); padding-top: 10px; }
+.item-name { font-weight: 700; margin: 0; }
+.tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.tag { font-size: 13px; border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; }
+.shop { font-size: 13px; font-weight: 700; text-decoration: none; color: var(--text); border: 1px solid var(--text);
+        border-radius: 999px; padding: 4px 16px; }
+.caption { font-size: 15px; margin: 10px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Body Specs: tap to open the sizing list, like the app. */
+.specs { margin-top: 12px; }
+.specs summary { display: inline-block; cursor: pointer; list-style: none; font-size: 11px; font-weight: 700; letter-spacing: 1.6px;
+                 text-transform: uppercase; border: 1px solid var(--text); border-radius: 999px; padding: 5px 12px; }
+.specs summary::-webkit-details-marker { display: none; }
+.specs dl { margin: 10px 0 0; }
+.specs dl div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.specs dt { font-size: 11px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); }
+.specs dd { margin: 0; }
+
+.empty-note { text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: 18px; padding: 28px 16px; }
+.older { text-align: center; }
+
+/* "Coming soon" and "This page isn't public". */
+.message-page { text-align: center; padding: 40px 0; }
+.message-page h1 { font-size: 34px; }
+.message-page p { color: var(--muted); margin: 0 0 24px; }
+
+.web-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; padding: 20px 16px 32px;
+            border-top: 1px solid var(--border); font-size: 13px; }
+.web-foot a { color: var(--muted); }
