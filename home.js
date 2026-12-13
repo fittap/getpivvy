@@ -7,12 +7,11 @@ const MENU = [
     ['Your Fit Profile', 'fit-profile.html'],
     ['Shop Your Posts', 'shop-your-posts.html'],
     ['Brand Partnerships', 'brand-partnerships.html'],
-    ['Apply as a Founding Creator', 'index.html?role=creator#join'],
+    ['Apply to Be a Creator', 'index.html?role=creator#join'],
   ] },
   { heading: 'For Brands', links: [
     ['Overview for Brands', 'brands.html'],
     ['Creators of Every Size', 'every-size.html'],
-    ['Founding Brand Partners', 'founding-brands.html'],
     ['Partner with Pivvy', 'index.html?role=brand#join'],
   ] },
   { heading: 'For Shoppers', links: [
