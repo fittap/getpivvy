@@ -1,5 +1,6 @@
-/* The Home page (index.html). Black and white on an off-white page, Playfair Display for headlines
-   with italic accent words, and Inter for small labels with wide letter spacing. The other pages
+/* The Home page (index.html). Black and white on an off-white page, and Lora for everything:
+   headlines (with italic accent words), body text, small labels with wide letter spacing, buttons,
+   and the menu. The other pages
    still use style.css. Phones first; the wider layout is at the bottom. */
 
 :root {
@@ -10,8 +11,9 @@
   --muted: #666666;
   --border: #E2E2DF;
   --error: #A23B3B;
-  --serif: "Playfair Display", Georgia, serif;
-  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Lora, the site's one font. --sans is kept as a name so the rules below didn't need changing. */
+  --serif: "Lora", Georgia, serif;
+  --sans: "Lora", Georgia, serif;
   --gutter: 20px;
 }
 

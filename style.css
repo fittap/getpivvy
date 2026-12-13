@@ -1,7 +1,6 @@
 /* The Pivvy website. Same look as the app (mobile/src/lib/theme.ts): white and black, with neutral
-   grays (no brown or warm tint), soft rounded cards, the PIVVY logo picture at the top, Playfair
-   Display for headings, the iPhone's own clean sans serif (like the app) for body text, menu links, and buttons,
-   and small letter-spaced capital labels. */
+   grays (no brown or warm tint), soft rounded cards, the PIVVY logo picture at the top, Lora for
+   everything (headings, body text, menu links, buttons, and small letter-spaced capital labels). */
 
 :root {
   /* Every color on the site, in one place. */
@@ -13,7 +12,7 @@
   --accent: #000000;
   --error: #A23B3B;
   --nude: #E8D5C4; /* only for small touches, like the Founding Creator badge on web pages */
-  --serif: "Playfair Display", Georgia, serif;
+  --serif: "Lora", Georgia, serif;
 }
 
 * { box-sizing: border-box; }
@@ -24,7 +23,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font: 17px/1.6 var(--serif);
 }
 
 a { color: var(--text); }
