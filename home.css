@@ -34,8 +34,16 @@ h2 { font-size: 40px; line-height: 1.1; }
 .kicker span { letter-spacing: 0.1em; color: var(--muted); }
 .kicker i { width: 40px; height: 1px; background: var(--text); }
 
+/* Hero: I'M A CREATOR | I'M A BRAND | I'M A SHOPPER, one line even on small phones (the size
+   follows the screen's width, up to the labels' usual 11px). The picked one is underlined. */
+.hero-roles { display: flex; align-items: center; gap: 0 min(14px, 3vw); margin: 0 0 22px; white-space: nowrap; }
+.hero-roles a { font: 500 11px/1 var(--sans); font-size: min(11px, 2.75vw); letter-spacing: 0.18em; text-transform: uppercase;
+  text-decoration: none; padding: 8px 0; border-bottom: 1px solid transparent; }
+.hero-roles a:hover, .hero-roles a.picked { border-bottom-color: var(--text); }
+.hero-roles i { flex: none; width: 1px; height: 12px; background: var(--text); opacity: 0.35; }
+
 .button { display: inline-block; background: var(--text); color: #FFFFFF; border: 1px solid var(--text); border-radius: 0;
-  padding: 17px 28px; font: 500 12px/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase;
+  max-width: 100%; padding: 14px 28px; font: 500 12px/1.35 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; text-align: center;
   text-decoration: none; cursor: pointer; transition: background 0.2s, color 0.2s; }
 .button:hover { background: transparent; color: var(--text); }
 .button:disabled { opacity: 0.6; cursor: default; }
