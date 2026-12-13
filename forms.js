@@ -54,8 +54,8 @@ function pickRole(value) {
 }
 form.querySelectorAll('input[name=role]').forEach((r) => r.addEventListener('change', () => pickRole(r.value)));
 
-// The hero's three roles, Become a Founding Creator, and Partner with Pivvy pick that role on the
-// way down to the form.
+// The hero's three roles pick that role in the form (Creator and Brand scroll to their own section
+// first, Shopper straight to the form), and so do Become a Founding Creator and Partner with Pivvy.
 document.querySelectorAll('a[data-role]').forEach((a) => a.addEventListener('click', () => pickRole(a.dataset.role)));
 
 function show(text, isError) {
