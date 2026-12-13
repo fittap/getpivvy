@@ -26,6 +26,8 @@ h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; m
 h1 em, h2 em { font-style: italic; }
 h1 { font-size: 36px; line-height: 1.1; }
 h2 { font-size: 40px; line-height: 1.1; }
+/* A longer headline, like the brand section's, a little smaller. */
+h2.long { font-size: 30px; line-height: 1.15; }
 .lede { font-size: 17px; color: var(--muted); max-width: 520px; margin: 20px 0 28px; }
 
 /* The small numbered labels, like ( 001 ) —— CREATORS & BRANDS. */
@@ -166,6 +168,7 @@ section[id], .anchor { scroll-margin-top: 80px; }
   :root { --gutter: 32px; }
   h1 { font-size: 46px; }
   h2 { font-size: 48px; }
+  h2.long { font-size: 36px; }
   .roles { grid-template-columns: repeat(3, 1fr); }
 }
 
@@ -174,6 +177,7 @@ section[id], .anchor { scroll-margin-top: 80px; }
   :root { --gutter: 56px; }
   h1 { font-size: 58px; }
   h2 { font-size: 60px; }
+  h2.long { font-size: 42px; }
   .lede { font-size: 18px; }
   main section { padding-top: 112px; padding-bottom: 112px; }
   .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; padding-top: 72px; padding-bottom: 96px; }
@@ -183,10 +187,10 @@ section[id], .anchor { scroll-margin-top: 80px; }
   .screen-word { height: 14px; }
   .role { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; align-items: start; }
   .role .kicker { grid-column: 1 / -1; }
-  .role h2 { grid-column: 1; }
-  .role .lede { grid-column: 2; margin-top: 0; }
-  .role .points { grid-column: 2; }
-  .role .button { grid-column: 2; justify-self: start; }
+  .role h2 { grid-column: 1; grid-row: 2 / span 3; }
+  .role .lede { grid-column: 2; grid-row: 2; margin-top: 0; }
+  .role .points { grid-column: 2; grid-row: 3; }
+  .role .button { grid-column: 2; grid-row: 4; justify-self: start; }
   .foot { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
   .foot-small { flex-basis: 100%; }
 }
