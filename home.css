@@ -74,11 +74,14 @@ h2.long { font-size: 30px; line-height: 1.15; }
 .menu-close::before, .menu-close::after { content: ""; position: absolute; left: 10px; top: 21px; width: 24px; height: 1.5px; background: var(--text); }
 .menu-close::before { transform: rotate(45deg); }
 .menu-close::after { transform: rotate(-45deg); }
-.menu-list { display: flex; flex-direction: column; padding: 24px var(--gutter) 48px; }
-.menu-list a { display: flex; align-items: baseline; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--border);
-  font: 400 36px/1.15 var(--serif); text-decoration: none; }
-.menu-list a:hover, .menu-list a[aria-current] { font-style: italic; }
-.menu-list small { font: 500 11px/1 var(--sans); letter-spacing: 0.2em; color: var(--muted); min-width: 22px; }
+/* The menu's groups (built by home.js): a small gray heading over each group's links, then one
+   black JOIN PIVVY button. Side by side on wider screens. */
+.menu-groups { display: grid; gap: 32px; padding: 32px var(--gutter) 8px; }
+.menu-heading { margin: 0 0 10px; font: 500 11px/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+.menu-group a { display: block; padding: 7px 0; font: 400 21px/1.3 var(--serif); text-decoration: none; }
+.menu-group a:hover, .menu-group a[aria-current] { font-style: italic; }
+.menu-join { padding: 24px var(--gutter) 48px; }
+.menu-join .button { width: 100%; }
 
 main > section { padding: 64px var(--gutter); }
 /* Leave room for the sticky header when a link scrolls to a section. */
@@ -221,6 +224,8 @@ section[id], .anchor { scroll-margin-top: 80px; }
   .role .button { grid-column: 2; grid-row: 4; justify-self: start; }
   .foot { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
   .foot-social, .foot-small { flex-basis: 100%; }
+  .menu-groups { grid-template-columns: repeat(4, 1fr); gap: 40px; padding-top: 56px; }
+  .menu-join .button { width: auto; }
   .page { padding-top: 88px; padding-bottom: 120px; }
   .page h1 { font-size: 52px; }
 }

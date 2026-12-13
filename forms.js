@@ -58,6 +58,11 @@ form.querySelectorAll('input[name=role]').forEach((r) => r.addEventListener('cha
 // first, Shopper straight to the form), and so do Become a Founding Creator and Partner with Pivvy.
 document.querySelectorAll('a[data-role]').forEach((a) => a.addEventListener('click', () => pickRole(a.dataset.role)));
 
+// The menu's Apply as a Founding Creator, Partner with Pivvy, and Join the Waitlist come here with
+// ?role=creator, brand, or shopper, and pick that role.
+const roleFromLink = new URLSearchParams(location.search).get('role');
+if (JOIN[roleFromLink]) pickRole(roleFromLink);
+
 function show(text, isError) {
   message.textContent = text;
   message.classList.toggle('error', !!isError);

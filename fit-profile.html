@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Security: only Pivvy's own scripts run. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://vcmgnqhxerrbdcdkpgfi.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Your Fit Profile · Pivvy</title>
+  <meta name="description" content="How creators share their height, measurements, and size worn on Pivvy.">
+  <link rel="icon" type="image/png" href="images/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css?v=13">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html" aria-label="Pivvy home">
+      <img class="brand-icon" src="images/logo.png?v=2" alt="">
+      <img class="brand-word" src="images/pivvy-wordmark-black.png?v=1" alt="">
+    </a>
+    <button class="menu-button" id="menu-open" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <!-- The full screen menu, filled in by home.js. -->
+  <div class="menu" id="menu" hidden></div>
+
+  <main>
+    <div class="page">
+      <p class="kicker"><i></i>For Creators</p>
+      <h1>Your fit profile, <em>in real numbers.</em></h1>
+      <p class="lede">Before you post, you add your sizing once. It shows with your posts, so shoppers can compare it with their own.</p>
+
+      <section class="card">
+        <h2>What you add</h2>
+        <p>Your height and weight; your bust or chest, waist, hips, and inseam in inches; the sizes you usually wear in tops and bottoms; and your shoe size and width. Shoulders are optional. Sizes are US sizes, in the men’s or women’s section you shop.</p>
+      </section>
+      <section class="card">
+        <h2>How to measure</h2>
+        <p>A short guide in Pivvy shows how to measure each one with a soft measuring tape. You can update your measurements anytime.</p>
+      </section>
+      <section class="card">
+        <h2>What shoppers see</h2>
+        <p>Each post shows your height, the size you wore, and the fit. Your profile shows your full measurements and usual sizes.</p>
+      </section>
+      <section class="card">
+        <h2>Your weight stays private unless you choose</h2>
+        <p>Creators add their weight, but it only shows if you turn on Show my weight. Weight is never used for matching or size suggestions.</p>
+      </section>
+      <section class="card">
+        <h2>Each post keeps its sizing</h2>
+        <p>A post saves your sizing from the moment you posted it, so it always shows the sizing you tried it on with.</p>
+      </section>
+      <section class="card">
+        <h2>Numbers, never labels</h2>
+        <p>Pivvy only shows numbers and sizes. It never labels a body as good or bad, and never ranks or sorts anyone by body type or weight.</p>
+      </section>
+      <p class="page-cta"><a class="button" href="index.html?role=creator#join">Apply as a Founding Creator</a></p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <a class="brand" href="index.html" aria-label="Pivvy home">
+      <img class="brand-icon" src="images/logo.png?v=2" alt="">
+      <img class="brand-word" src="images/pivvy-wordmark-black.png?v=1" alt="">
+    </a>
+    <a class="foot-mail" href="mailto:zeha@getpivvy.com">zeha@getpivvy.com</a>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="creators.html">Creators</a>
+      <a href="brands.html">Brands</a>
+      <a href="matching.html">Shoppers</a>
+      <a href="story.html">Our Story</a>
+      <a href="rules.html">Rules</a>
+      <a href="support.html">Support</a>
+    </nav>
+    <p class="foot-social"><a href="mailto:hello@getpivvy.com">hello@getpivvy.com</a><a href="https://www.instagram.com/getpivvy/">Instagram @getpivvy</a><a href="https://www.tiktok.com/@getpivvy">TikTok @getpivvy</a></p>
+    <p class="foot-small">© 2026 Pivvy · <a href="https://fittap.github.io/privacy/">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
+  </footer>
+
+  <script src="home.js?v=2"></script>
+</body>
+</html>
