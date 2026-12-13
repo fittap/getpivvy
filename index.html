@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css?v=2">
+  <link rel="stylesheet" href="home.css?v=3">
 </head>
 <body>
   <header class="top">
@@ -58,10 +58,20 @@
         <div class="phone">
           <div class="screen">
             <img class="screen-word" src="images/pivvy-wordmark-black.png?v=1" alt="">
+            <!-- Laid out like a post in Pivvy: the photo fills the card, with the MATCH pill, Maya's
+                 photo and name, the shopping bag, and her sizing on top of it. -->
             <div class="post">
-              <p class="post-name">Maya <span>5'4"</span></p>
-              <img class="post-photo" src="images/maya-example.jpg?v=1" alt="Maya wearing her outfit">
-              <p class="post-specs">Bust 44" <i>|</i> Waist 37" <i>|</i> Hips 47" <i>|</i> Wore 16</p>
+              <img class="post-photo" src="images/maya-example.jpg?v=1" alt="Maya wearing a cream blazer over a black slip dress">
+              <span class="post-match"><i></i>Match 94%</span>
+              <div class="post-bottom">
+                <div class="post-row">
+                  <span class="post-who"><span class="post-avatar"></span>@maya</span>
+                  <span class="post-bag" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+                  </span>
+                </div>
+                <p class="post-specs">5'4" <i>|</i> Bust 44" <i>|</i> Waist 37" <i>|</i> Hips 47" <i>|</i> Wore 16</p>
+              </div>
             </div>
           </div>
         </div>
