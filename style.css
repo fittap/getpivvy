@@ -117,7 +117,7 @@ main { padding: 48px 0 64px; }
 .updated { color: var(--muted); }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-/* Home: Become a Founding Creator (the same card, with the fields stacked). */
+/* The old creator form card (the same card, with the fields stacked). */
 .beta form.stack { flex-direction: column; text-align: left; }
 .beta form.stack .label { margin: 8px 0 0; }
 .beta form.stack .button { align-self: center; margin-top: 8px; }

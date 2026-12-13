@@ -33,7 +33,7 @@ const button = form.querySelector('button[type=submit]');
 // What each role saves, and where, and its button and thank you.
 const JOIN = {
   shopper: { table: 'beta_signups', row: (email) => ({ email }), button: 'Join the waitlist', thanks: THANKS },
-  creator: { table: 'creator_applications', row: (email) => ({ email, agreed_rules: true }), button: 'Apply as a Founding Creator', thanks: THANKS },
+  creator: { table: 'creator_applications', row: (email) => ({ email, agreed_rules: true }), button: 'Apply to Be a Creator', thanks: THANKS },
   brand: { table: 'brand_waitlist', row: (email) => ({ email }), button: 'Partner with Pivvy', thanks: 'Thanks for reaching out. We’ll be in touch soon.' },
 };
 
@@ -55,10 +55,10 @@ function pickRole(value) {
 form.querySelectorAll('input[name=role]').forEach((r) => r.addEventListener('change', () => pickRole(r.value)));
 
 // The hero's three roles pick that role in the form (Creator and Brand scroll to their own section
-// first, Shopper straight to the form), and so do Become a Founding Creator and Partner with Pivvy.
+// first, Shopper straight to the form), and so do Apply to Be a Creator and Partner with Pivvy.
 document.querySelectorAll('a[data-role]').forEach((a) => a.addEventListener('click', () => pickRole(a.dataset.role)));
 
-// The menu's Apply as a Founding Creator, Partner with Pivvy, and Join the Waitlist come here with
+// The menu's Apply to Be a Creator, Partner with Pivvy, and Join the Waitlist come here with
 // ?role=creator, brand, or shopper, and pick that role.
 const roleFromLink = new URLSearchParams(location.search).get('role');
 if (JOIN[roleFromLink]) pickRole(roleFromLink);

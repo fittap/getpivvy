@@ -348,7 +348,6 @@ function profilePage(
         : `<div class="avatar initial" aria-hidden="true">${esc((profile.brand_name || profile.username).charAt(0).toUpperCase())}</div>`}
       <h1 class="name">${esc(name)}</h1>
       ${brand ? `<p class="handle"><span class="brand-badge">Brand</span> @${esc(profile.username)}</p>` : ''}
-      ${profile.founding_creator && !brand ? `<p><span class="founding">Founding Creator</span></p>` : ''}
       ${profile.bio ? `<p class="bio">${esc(profile.bio)}</p>` : ''}
       ${profile.link && /^https:\/\//.test(profile.link)
         ? `<p class="link"><a href="${esc(profile.link)}" rel="nofollow noopener ugc" target="_blank">${esc(linkText(profile.link))}</a></p>` : ''}

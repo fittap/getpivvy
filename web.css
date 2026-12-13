@@ -1,6 +1,6 @@
 /* Public Pivvy pages at getpivvy.com/@username (netlify/edge-functions/web-page.ts). The same look
    as the rest of the site (style.css, which this builds on): white and black, the one soft nude for
-   the Founding Creator badge, and Lora for everything. One narrow column, like the app's cards. */
+   the Founding Creator badge (no longer shown on web pages), and Lora for everything. One narrow column, like the app's cards. */
 
 .web-page { background: var(--bg); }
 .web-top { display: flex; justify-content: center; padding: 14px 16px; border-bottom: 1px solid var(--border); }
