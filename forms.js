@@ -29,7 +29,6 @@ const agreeRow = document.getElementById('join-agree-row');
 const agree = document.getElementById('join-agree');
 const message = document.getElementById('join-message');
 const button = form.querySelector('button[type=submit]');
-const heroButton = document.getElementById('hero-join');
 
 // What each role saves, and where, and its button and thank you.
 const JOIN = {
@@ -48,10 +47,9 @@ function pickRole(value) {
   const choice = form.querySelector('input[name=role][value="' + value + '"]');
   if (choice) choice.checked = true;
   agreeRow.hidden = role() !== 'creator';
-  // The form's button and the black hero button both follow the role, and the hero's
+  // The form's button follows the role, and the hero's
   // I'M A CREATOR, I'M A BRAND, or I'M A SHOPPER shows which one is picked.
   button.textContent = (JOIN[role()] || JOIN.shopper).button;
-  heroButton.textContent = button.textContent;
   document.querySelectorAll('.hero-roles a').forEach((a) => a.classList.toggle('picked', a.dataset.role === role()));
 }
 form.querySelectorAll('input[name=role]').forEach((r) => r.addEventListener('change', () => pickRole(r.value)));
