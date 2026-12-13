@@ -24,7 +24,7 @@ img { display: block; }
 
 h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; margin: 0; }
 h1 em, h2 em { font-style: italic; }
-h1 { font-size: 44px; line-height: 1.08; }
+h1 { font-size: 36px; line-height: 1.1; }
 h2 { font-size: 40px; line-height: 1.1; }
 .lede { font-size: 17px; color: var(--muted); max-width: 520px; margin: 20px 0 28px; }
 
@@ -164,7 +164,7 @@ section[id], .anchor { scroll-margin-top: 80px; }
 /* Bigger phones and tablets. */
 @media (min-width: 560px) {
   :root { --gutter: 32px; }
-  h1 { font-size: 56px; }
+  h1 { font-size: 46px; }
   h2 { font-size: 48px; }
   .roles { grid-template-columns: repeat(3, 1fr); }
 }
@@ -172,7 +172,7 @@ section[id], .anchor { scroll-margin-top: 80px; }
 /* Desktop: the example post sits next to the hero words. */
 @media (min-width: 900px) {
   :root { --gutter: 56px; }
-  h1 { font-size: 72px; }
+  h1 { font-size: 58px; }
   h2 { font-size: 60px; }
   .lede { font-size: 18px; }
   main section { padding-top: 112px; padding-bottom: 112px; }
