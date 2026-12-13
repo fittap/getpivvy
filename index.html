@@ -3,136 +3,149 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Security: only Pivvy's own scripts run, and the forms only talk to Supabase. GitHub Pages
-       can't send security headers, so these go in each page. -->
+  <!-- Security: only Pivvy's own scripts run, and the join form only talks to Supabase. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://vcmgnqhxerrbdcdkpgfi.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Pivvy: clothing reviews with real sizing</title>
-  <meta name="description" content="Pivvy is a photo and video app for clothing reviews where every creator shares their height, sizes, and measurements, so you can tell if clothes will fit you.">
+  <title>Pivvy: see how clothes fit on bodies like yours</title>
+  <meta name="description" content="Pivvy uses real measurements to connect creators with shoppers built like them, and clothing brands with shoppers who see themselves in their pieces.">
   <link rel="icon" type="image/png" href="images/favicon.png?v=2">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css?v=2">
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <a class="brand" href="index.html" aria-label="Pivvy home">
-        <img src="images/logo.png?v=2" alt="">
-        <img class="wordmark" src="images/pivvy-wordmark-black.png?v=1" alt="">
-      </a>
-      <nav>
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="story.html">Our Story</a>
-        <a href="rules.html">Community Rules</a>
-        <a href="support.html">Support</a>
-        <a href="#creators">Founding Creator</a>
-        <a href="#brands">For Brands</a>
-      </nav>
-    </div>
+  <header class="top">
+    <a class="brand" href="index.html" aria-label="Pivvy home">
+      <img class="brand-icon" src="images/logo.png?v=2" alt="">
+      <img class="brand-word" src="images/pivvy-wordmark-black.png?v=1" alt="">
+    </a>
+    <button class="menu-button" id="menu-open" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
   </header>
-  <main>
-    <div class="wrap">
-      <section class="hero" id="beta">
-        <img class="hero-logo" src="images/logo.png?v=2" alt="The Pivvy logo, a dress form">
-        <p class="label">Fashion, with the sizing</p>
-        <h1>See how clothes fit on bodies like yours.</h1>
-        <p class="lede">Pivvy is a fashion app where every creator shares their real height, size, and measurements, so you can see how clothes fit on people built like you.</p>
-        <div class="who">
-          <p>Feel confident when you shop online.</p>
-          <p>Grow an audience of women who see themselves in you.</p>
-        </div>
-        <form id="join-form" class="join" novalidate>
-          <div class="join-row">
-            <label class="label hidden-label" for="join-email">Email</label>
-            <input id="join-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
-            <label class="label hidden-label" for="join-type">I'm a</label>
-            <select id="join-type" name="type">
-              <option value="shopper">Shopper</option>
-              <option value="creator">Creator</option>
-              <option value="brand">Brand</option>
-            </select>
-            <button class="button" type="submit">Join</button>
-          </div>
-          <label class="check" id="join-agree-row" hidden>
-            <input id="join-agree" type="checkbox" name="agree">
-            <span>I’m 18 or older and agree to the <a href="rules.html">Community Rules</a>.</span>
-          </label>
-          <div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
-        </form>
-        <p class="message" id="join-message" role="status"></p>
-        <p class="note">We only use your email to send your invite and launch news. See our <a href="https://fittap.github.io/privacy/">privacy policy</a>.</p>
-      </section>
 
-      <!-- The three app screenshots, hidden until the pictures are added (empty placeholders showed
-           as tall blank boxes on phones). To show them, put the pictures in the images folder as
-           screen-1.png, screen-2.png, and screen-3.png, and put this section back:
-      <section class="shots" aria-label="Pivvy app screenshots">
-        <figure class="shot"><img src="images/screen-1.png" alt="(what it shows)"><figcaption>Fit reviews</figcaption></figure>
-        <figure class="shot"><img src="images/screen-2.png" alt="(what it shows)"><figcaption>Your matches</figcaption></figure>
-        <figure class="shot"><img src="images/screen-3.png" alt="(what it shows)"><figcaption>Real sizing</figcaption></figure>
-      </section> -->
-
-
-      <section class="beta card" id="creators">
-        <h2 class="serif">Become a Founding Creator</h2>
-        <p>Post fit reviews with your real sizing and help shape Pivvy from the start.</p>
-        <form id="creator-form" class="stack" novalidate>
-          <label class="label" for="creator-email">Email</label>
-          <input id="creator-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
-          <label class="label" for="creator-handle">Instagram or TikTok handle</label>
-          <input id="creator-handle" type="text" name="handle" placeholder="@yourname" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="60">
-          <label class="check">
-            <input id="creator-agree" type="checkbox" name="agree" required>
-            <span>I’m 18 or older and agree to the <a href="rules.html">Community Rules</a>.</span>
-          </label>
-          <div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
-          <button class="button" type="submit">Join</button>
-        </form>
-        <p class="message" id="creator-message" role="status"></p>
-        <p class="note">We only use this to review your request and contact you about it. See our <a href="https://fittap.github.io/privacy/">privacy policy</a>.</p>
-      </section>
-
-      <section class="beta card" id="brands">
-        <p class="label">For Brands</p>
-        <h2 class="serif">Sell on Pivvy</h2>
-        <p>Shopping is coming to Pivvy. Show your clothes on models with real sizing, so shoppers can see how they’ll fit before they buy.</p>
-        <form id="brand-form" class="stack" novalidate>
-          <label class="label" for="brand-name">Brand name</label>
-          <input id="brand-name" type="text" name="brand" placeholder="Your brand" autocomplete="organization" required maxlength="100">
-          <label class="label" for="brand-email">Email</label>
-          <input id="brand-email" type="email" name="email" placeholder="you@yourbrand.com" autocomplete="email" required maxlength="254">
-          <label class="label" for="brand-website">Website or Instagram</label>
-          <input id="brand-website" type="text" name="website" placeholder="yourbrand.com or @yourbrand" autocomplete="url" autocapitalize="none" spellcheck="false" required maxlength="200">
-          <label class="label" for="brand-sizes">Sizes you carry</label>
-          <input id="brand-sizes" type="text" name="sizes" placeholder="XS to 3X, 0 to 24" autocomplete="off" required maxlength="200">
-          <div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
-          <button class="button" type="submit">Join</button>
-        </form>
-        <p class="message" id="brand-message" role="status"></p>
-        <p class="note">We only use this to contact you about selling on Pivvy. See our <a href="https://fittap.github.io/privacy/">privacy policy</a>.</p>
-      </section>
+  <!-- The full screen menu. -->
+  <div class="menu" id="menu" hidden>
+    <div class="menu-head">
+      <a class="brand" href="index.html" aria-label="Pivvy home">
+        <img class="brand-icon" src="images/logo.png?v=2" alt="">
+        <img class="brand-word" src="images/pivvy-wordmark-black.png?v=1" alt="">
+      </a>
+      <button class="menu-close" id="menu-close" type="button" aria-label="Close menu"></button>
     </div>
+    <nav class="menu-list" aria-label="Main">
+      <a href="index.html"><small>01</small>Home</a>
+      <a href="story.html"><small>02</small>Our Story</a>
+      <a href="index.html#creators"><small>03</small>Creators</a>
+      <a href="index.html#brands"><small>04</small>Brands</a>
+      <a href="rules.html"><small>05</small>Rules</a>
+      <a href="support.html"><small>06</small>Support</a>
+    </nav>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <p class="kicker"><span>( 001 )</span><i></i>Creators &amp; Brands</p>
+        <h1>See how clothes fit on <em>bodies like yours.</em></h1>
+        <p class="lede">Pivvy uses real measurements to connect creators with shoppers built like them, and clothing brands with shoppers who see themselves in their pieces.</p>
+        <a class="button" href="#join">Join the waitlist</a>
+      </div>
+
+      <figure class="example">
+        <div class="phone">
+          <div class="screen">
+            <img class="screen-word" src="images/pivvy-wordmark-black.png?v=1" alt="">
+            <div class="post">
+              <p class="post-name">Maya <span>5'4"</span></p>
+              <img class="post-photo" src="images/maya-example.jpg?v=1" alt="Maya wearing her outfit">
+              <p class="post-specs">Bust 44" <i>|</i> Waist 37" <i>|</i> Hips 47" <i>|</i> Wore 16</p>
+            </div>
+          </div>
+        </div>
+        <figcaption>Example</figcaption>
+      </figure>
+    </section>
+
+    <div class="strip" aria-label="For creators, for brands, real height, real measurements, size worn">
+      <div class="strip-track" aria-hidden="true">
+        <span>For Creators</span><b>+</b><span>For Brands</span><b>+</b><span>Real Height</span><b>+</b><span>Real Measurements</span><b>+</b><span>Size Worn</span><b>+</b>
+        <span>For Creators</span><b>+</b><span>For Brands</span><b>+</b><span>Real Height</span><b>+</b><span>Real Measurements</span><b>+</b><span>Size Worn</span><b>+</b>
+      </div>
+    </div>
+
+    <section class="role" id="creators">
+      <p class="kicker"><span>( 002 )</span><i></i>Your Role</p>
+      <h2>You show <em>the fit.</em></h2>
+      <p class="lede">Post your outfits with your height, measurements, and size worn.</p>
+      <ol class="points">
+        <li><small>01</small>Get found by women built like you.</li>
+        <li><small>02</small>Grow a personalized audience that trusts you.</li>
+        <li><small>03</small>Create new opportunities with brands.</li>
+      </ol>
+      <a class="button" href="#join" data-role="creator">Become a Founding Creator</a>
+    </section>
+
+    <section class="role" id="brands">
+      <p class="kicker"><span>( 003 )</span><i></i>Your Role</p>
+      <h2>Your pieces, on <em>real bodies.</em></h2>
+      <p class="lede">Your clothes shown on creators of every height, shape, and size.</p>
+      <ol class="points">
+        <li><small>01</small>Reach shoppers who see themselves in the creator.</li>
+        <li><small>02</small>Customers buy with confidence.</li>
+        <li><small>03</small>Fewer returns, less waste.</li>
+      </ol>
+      <a class="button" href="#join" data-role="brand">Partner with Pivvy</a>
+    </section>
+
+    <!-- ( 004 ) Lookbook, "Real women, real sizes.", goes here once there are real photos. -->
+
+    <section class="join" id="join">
+      <span class="anchor" id="beta"></span>
+      <p class="kicker"><span>( 005 )</span><i></i>Join Pivvy</p>
+      <h2>Get <em>early access.</em></h2>
+      <p class="lede">Choose your role and enter your email.</p>
+      <form id="join-form" novalidate>
+        <fieldset class="roles">
+          <legend class="hidden-label">I'm a</legend>
+          <label><input type="radio" name="role" value="creator"><span>I'm a Creator</span></label>
+          <label><input type="radio" name="role" value="brand"><span>I'm a Brand</span></label>
+          <label><input type="radio" name="role" value="shopper"><span>I'm a Shopper</span></label>
+        </fieldset>
+        <label class="hidden-label" for="join-email">Email</label>
+        <input id="join-email" type="email" name="email" placeholder="Your email" autocomplete="email" required maxlength="254">
+        <label class="check" id="join-agree-row" hidden>
+          <input id="join-agree" type="checkbox" name="agree">
+          <span>I’m 18 or older and agree to the <a href="rules.html">Community Rules</a>.</span>
+        </label>
+        <div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
+        <button class="button" type="submit">Join the waitlist</button>
+      </form>
+      <p class="message" id="join-message" role="status"></p>
+      <p class="note">We only use your email to send your invite and launch news. See our <a href="https://fittap.github.io/privacy/">privacy policy</a>.</p>
+    </section>
   </main>
 
-  <script src="forms.js?v=4"></script>
-  <footer>
-    <div class="wrap">
-      <div class="links">
-        <span>© 2026 Pivvy</span>
-        <a href="https://fittap.github.io/privacy/">Privacy Policy</a>
-        <a href="terms.html">Terms of Service</a>
-        <a href="rules.html">Community Rules</a>
-        <a href="support.html">Support</a>
-      </div>
-      <div class="links">
-        <a href="mailto:hello@getpivvy.com">hello@getpivvy.com</a>
-        <a href="https://www.instagram.com/getpivvy/">Instagram @getpivvy</a>
-        <a href="https://www.tiktok.com/@getpivvy">TikTok @getpivvy</a>
-      </div>
-    </div>
+  <footer class="foot">
+    <a class="brand" href="index.html" aria-label="Pivvy home">
+      <img class="brand-icon" src="images/logo.png?v=2" alt="">
+      <img class="brand-word" src="images/pivvy-wordmark-black.png?v=1" alt="">
+    </a>
+    <a class="foot-mail" href="mailto:zeha@getpivvy.com">zeha@getpivvy.com</a>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="story.html">Our Story</a>
+      <a href="index.html#creators">Creators</a>
+      <a href="index.html#brands">Brands</a>
+      <a href="rules.html">Rules</a>
+      <a href="support.html">Support</a>
+    </nav>
+    <p class="foot-small">© 2026 Pivvy · <a href="https://fittap.github.io/privacy/">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
   </footer>
+
+  <script src="home.js?v=1"></script>
+  <script src="forms.js?v=6"></script>
 </body>
 </html>
