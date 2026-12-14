@@ -3,9 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Security: only Pivvy's own scripts run, the join form only talks to Supabase, and the only
-       thing shown inside the page is the Google Calendar booking page after a brand applies. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; frame-src https://calendar.google.com; connect-src https://vcmgnqhxerrbdcdkpgfi.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <!-- Security: only Pivvy's own scripts run, and the join form only talks to Supabase. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://vcmgnqhxerrbdcdkpgfi.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Pivvy: see how clothes fit on bodies like yours</title>
   <meta name="description" content="Pivvy uses real measurements to connect creators with shoppers built like them, and clothing brands with shoppers who see themselves in their pieces.">
@@ -14,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css?v=14">
+  <link rel="stylesheet" href="home.css?v=15">
 </head>
 <body>
   <header class="top">
@@ -34,7 +33,7 @@
     <section class="hero">
       <div class="hero-text">
         <nav class="hero-roles" aria-label="Choose your role">
-          <a href="#creators" data-role="creator">I'm a Creator</a><i></i><a href="#brands" data-role="brand">I'm a Brand</a><i></i><a href="#join" data-role="shopper">I'm a Shopper</a>
+          <a href="#creators" data-role="creator">I'm a Creator</a><i></i><a href="brands.html">I'm a Brand</a><i></i><a href="#join" data-role="shopper">I'm a Shopper</a>
         </nav>
         <h1>Every body deserves to see how clothes fit on <em>bodies like theirs.</em></h1>
       </div>
@@ -92,7 +91,7 @@
         <li><small>02</small>Customers buy with confidence.</li>
         <li><small>03</small>Fewer returns, less waste.</li>
       </ol>
-      <a class="button" href="#join" data-role="brand">Partner with Pivvy</a>
+      <a class="button" href="partner.html">Partner with Pivvy</a>
     </section>
 
     <!-- ( 004 ) Lookbook, "Real women, real sizes.", goes here once there are real photos. -->
@@ -100,10 +99,8 @@
     <section class="join" id="join">
       <span class="anchor" id="beta"></span>
       <p class="kicker"><span>( 005 )</span><i></i>Join Pivvy</p>
-      <!-- The heading and line change when I'm a Brand is picked (Partner with Pivvy.), and again
-           after a brand applies (the thank you). forms.js swaps them. -->
-      <h2 id="join-title">Get <em>early access.</em></h2>
-      <p class="lede" id="join-lede">Choose your role and enter your email.</p>
+      <h2>Get <em>early access.</em></h2>
+      <p class="lede">Choose your role and enter your email.</p>
       <fieldset class="roles" id="join-roles">
         <legend class="hidden-label">I'm a</legend>
         <label><input type="radio" name="role" value="creator"><span>I'm a Creator</span></label>
@@ -123,36 +120,8 @@
         <button class="button" type="submit">Join the waitlist</button>
       </form>
 
-      <!-- Brands: the Partner with Pivvy application (brand_waitlist). -->
-      <form id="brand-form" class="apply" novalidate hidden>
-        <label for="brand-name">Brand name</label>
-        <input id="brand-name" name="brand_name" type="text" autocomplete="organization" required maxlength="100">
-        <label for="brand-website">Brand website</label>
-        <input id="brand-website" name="website" type="text" inputmode="url" autocomplete="url" placeholder="yourbrand.com" required maxlength="200" autocapitalize="off" spellcheck="false">
-        <label for="brand-email">Email address</label>
-        <input id="brand-email" name="email" type="email" autocomplete="email" required maxlength="254">
-        <label for="brand-social">Instagram or TikTok <small>(optional)</small></label>
-        <input id="brand-social" name="social" type="text" placeholder="@yourbrand" maxlength="200" autocapitalize="off" spellcheck="false">
-        <label for="brand-sizes">Size range you carry</label>
-        <input id="brand-sizes" name="sizes" type="text" placeholder="XS to 3X, 0 to 24" required maxlength="200">
-        <label for="brand-description">Briefly describe your brand and how you’d like to work with Pivvy</label>
-        <textarea id="brand-description" name="description" rows="5" required maxlength="2000"></textarea>
-        <label for="brand-heard">How did you hear about Pivvy? <small>(optional)</small></label>
-        <input id="brand-heard" name="heard_about" type="text" maxlength="300">
-        <div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
-        <button class="button" type="submit">Partner with Pivvy</button>
-        <p class="note">By filling out this form, you agree to our <a href="https://fittap.github.io/privacy/">privacy policy</a>.</p>
-      </form>
-
-      <!-- After a brand applies: book the call without leaving the site. The calendar only loads
-           then (forms.js sets its address). -->
-      <div class="booking" id="brand-booking" hidden>
-        <iframe id="booking-frame" title="Book a call with Pivvy" loading="lazy"></iframe>
-        <p class="note">Calendar not showing? <a href="https://calendar.app.google/URn8zapPVJDPLJsE6" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
-      </div>
-
       <p class="message" id="join-message" role="status"></p>
-      <p class="note" id="join-note">We only use your email to send your invite and launch news. See our <a href="https://fittap.github.io/privacy/">privacy policy</a>.</p>
+      <p class="note">We only use your email to send your invite and launch news. See our <a href="https://fittap.github.io/privacy/">privacy policy</a>.</p>
     </section>
   </main>
 
@@ -175,7 +144,8 @@
     <p class="foot-small">© 2026 Pivvy · <a href="https://fittap.github.io/privacy/">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
   </footer>
 
-  <script src="home.js?v=3"></script>
-  <script src="forms.js?v=12"></script>
+  <script src="home.js?v=4"></script>
+  <script src="signup.js?v=1"></script>
+  <script src="forms.js?v=13"></script>
 </body>
 </html>

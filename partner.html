@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Security: only Pivvy's own scripts run, the form only talks to Supabase, and the only thing
+       shown inside the page is the Google Calendar booking page after a brand applies. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; frame-src https://calendar.google.com; connect-src https://vcmgnqhxerrbdcdkpgfi.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Partner with Pivvy</title>
+  <meta name="description" content="Apply to partner with Pivvy: show your clothes on creators of every height, shape, and size.">
+  <link rel="icon" type="image/png" href="images/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css?v=15">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html" aria-label="Pivvy home">
+      <img class="brand-icon" src="images/logo.png?v=2" alt="">
+      <img class="brand-word" src="images/pivvy-wordmark-black.png?v=1" alt="">
+    </a>
+    <button class="menu-button" id="menu-open" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <!-- The full screen menu, filled in by home.js. -->
+  <div class="menu" id="menu" hidden></div>
+
+  <main>
+    <div class="page partner">
+      <p class="kicker"><i></i>For Brands</p>
+      <h1 id="partner-title">Partner with <em>Pivvy.</em></h1>
+      <p class="lede" id="partner-lede">Fill out the form below and we’ll be in touch.</p>
+
+      <!-- The application (brand_waitlist). -->
+      <form id="brand-form" class="apply" novalidate>
+        <label for="brand-name">Brand name</label>
+        <input id="brand-name" name="brand_name" type="text" autocomplete="organization" required maxlength="100">
+        <label for="brand-website">Brand website</label>
+        <input id="brand-website" name="website" type="text" inputmode="url" autocomplete="url" placeholder="yourbrand.com" required maxlength="200" autocapitalize="off" spellcheck="false">
+        <label for="brand-email">Email address</label>
+        <input id="brand-email" name="email" type="email" autocomplete="email" required maxlength="254">
+        <label for="brand-social">Instagram or TikTok <small>(optional)</small></label>
+        <input id="brand-social" name="social" type="text" placeholder="@yourbrand" maxlength="200" autocapitalize="off" spellcheck="false">
+        <label for="brand-sizes">Size range you carry</label>
+        <input id="brand-sizes" name="sizes" type="text" placeholder="XS to 3X, 0 to 24" required maxlength="200">
+        <label for="brand-description">Briefly describe your brand and how you’d like to work with Pivvy</label>
+        <textarea id="brand-description" name="description" rows="5" required maxlength="2000"></textarea>
+        <label for="brand-heard">How did you hear about Pivvy? <small>(optional)</small></label>
+        <input id="brand-heard" name="heard_about" type="text" maxlength="300">
+        <div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
+        <button class="button" type="submit">Partner with Pivvy</button>
+        <p class="note">By filling out this form, you agree to our <a href="https://fittap.github.io/privacy/">privacy policy</a>.</p>
+      </form>
+
+      <!-- After a brand applies: book the call without leaving the site. The calendar only loads
+           then (partner.js sets its address). -->
+      <div class="booking" id="brand-booking" hidden>
+        <iframe id="booking-frame" title="Book a call with Pivvy" loading="lazy"></iframe>
+        <p class="note">Calendar not showing? <a href="https://calendar.app.google/URn8zapPVJDPLJsE6" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
+      </div>
+
+      <p class="message" id="partner-message" role="status"></p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <a class="brand" href="index.html" aria-label="Pivvy home">
+      <img class="brand-icon" src="images/logo.png?v=2" alt="">
+      <img class="brand-word" src="images/pivvy-wordmark-black.png?v=1" alt="">
+    </a>
+    <a class="foot-mail" href="mailto:zeha@getpivvy.com">zeha@getpivvy.com</a>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="creators.html">Creators</a>
+      <a href="brands.html">Brands</a>
+      <a href="matching.html">Shoppers</a>
+      <a href="story.html">Our Story</a>
+      <a href="rules.html">Rules</a>
+      <a href="support.html">Support</a>
+    </nav>
+    <p class="foot-social"><a href="mailto:hello@getpivvy.com">hello@getpivvy.com</a><a href="https://www.instagram.com/getpivvy/">Instagram @getpivvy</a><a href="https://www.tiktok.com/@getpivvy">TikTok @getpivvy</a></p>
+    <p class="foot-small">© 2026 Pivvy · <a href="https://fittap.github.io/privacy/">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
+  </footer>
+
+  <script src="home.js?v=4"></script>
+  <script src="signup.js?v=1"></script>
+  <script src="partner.js?v=1"></script>
+</body>
+</html>

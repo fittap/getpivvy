@@ -12,7 +12,7 @@ const MENU = [
   { heading: 'For Brands', links: [
     ['Overview for Brands', 'brands.html'],
     ['Creators of Every Size', 'every-size.html'],
-    ['Partner with Pivvy', 'index.html?role=brand#join'],
+    ['Partner with Pivvy', 'partner.html'],
   ] },
   { heading: 'For Shoppers', links: [
     ['How Matching Works', 'matching.html'],
