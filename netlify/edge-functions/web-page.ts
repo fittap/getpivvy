@@ -14,7 +14,8 @@
 // Photos stay in Supabase's private storage: the page gets short-lived signed links, which only work
 // for photos of posts on a public page. Videos play from Mux. Shop buttons go through /go/
 // (web-go.ts), which counts the tap. Each post with a product link has a shopping bag that opens
-// Shop this post, like the app (web.js). Not searchable on Google (noindex).
+// Shop this post, like the app (web.js). Each visit is counted through /visit (web-visit.ts), as daily
+// totals with no personal information. Not searchable on Google (noindex).
 
 const SUPABASE_URL = 'https://vcmgnqhxerrbdcdkpgfi.supabase.co';
 // The public key, the same one the website's forms use (forms.js). It can only do what the web_
@@ -26,7 +27,7 @@ const WAITLIST = SITE + '/#beta';
 const POSTS_PER_PAGE = 24;
 const PHOTO_LINK_SECONDS = 3600;
 const LOGO = SITE + '/images/logo.png?v=2';
-const ASSETS = 'v=4';
+const ASSETS = 'v=5';
 
 type Sizing = Record<string, unknown> & {
   height_in?: number; weight_lb?: number; section?: string;
@@ -422,7 +423,7 @@ function profilePage(
   const body = `
     ${getMatched(wp.app_store_url)}
     <p class="app-note">Matches and Find my size are in the Pivvy app, using your own measurements.</p>
-    <section class="profile">
+    <section class="profile" data-visit="${esc(profile.username)}">
       ${avatar
         ? `<img class="avatar" src="${esc(avatar)}" alt="">`
         : `<div class="avatar initial" aria-hidden="true">${esc((profile.brand_name || profile.username).charAt(0).toUpperCase())}</div>`}
@@ -471,7 +472,8 @@ async function htmlResponse(html: string, status: number, styleBlock: string): P
     // Store photos in Shop this post load from each store's own website.
     `img-src 'self' ${SUPABASE_URL} https://image.mux.com https:`,
     "media-src 'self' blob: https://stream.mux.com https://*.mux.com",
-    'connect-src https://stream.mux.com https://*.mux.com',
+    // 'self': the visit signal (web-visit.ts).
+    "connect-src 'self' https://stream.mux.com https://*.mux.com",
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

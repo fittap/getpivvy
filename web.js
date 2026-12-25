@@ -224,6 +224,29 @@
     });
   }
 
+  // Counting the visit: one small signal when the page opens (not for Older posts, and not while a
+  // browser only prepares the page in the background). Only the username is sent; the website keeps
+  // daily totals with no personal information (web-visit.ts).
+  var visit = document.querySelector('[data-visit]');
+  if (visit && !/[?&]before=/.test(location.search)) {
+    var sendVisit = function () {
+      var handle = visit.getAttribute('data-visit');
+      try {
+        if (navigator.sendBeacon) navigator.sendBeacon('/visit', handle);
+        else fetch('/visit', { method: 'POST', body: handle, keepalive: true });
+      } catch (e) {}
+    };
+    if (document.visibilityState === 'prerender') {
+      document.addEventListener('visibilitychange', function once() {
+        if (document.visibilityState === 'prerender') return;
+        document.removeEventListener('visibilitychange', once);
+        sendVisit();
+      });
+    } else {
+      sendVisit();
+    }
+  }
+
   // Carousels: "2 / 3" under the photos.
   document.querySelectorAll('.carousel').forEach(function (c) {
     var count = c.nextElementSibling && c.nextElementSibling.querySelector('span');
