@@ -26,7 +26,7 @@ const WAITLIST = SITE + '/#beta';
 const POSTS_PER_PAGE = 24;
 const PHOTO_LINK_SECONDS = 3600;
 const LOGO = SITE + '/images/logo.png?v=2';
-const ASSETS = 'v=2';
+const ASSETS = 'v=3';
 
 type Sizing = Record<string, unknown> & {
   height_in?: number; weight_lb?: number; section?: string;
@@ -292,42 +292,53 @@ function postCard(post: Post, profile: Profile, links: Map<string, string>, styl
   </article>`;
 }
 
-/** The measurements row under the bio (Creators): height always; the rest only with the switch. */
+/**
+ * The measurements card under the username (Creators), the app's own layout (MeasurementsCard in
+ * the app's components/ProfileParts.tsx): one rounded card in one row, MEASUREMENTS with Height,
+ * Weight, Bust (Chest on men's), Waist, Hips, Inseam, Shoulders, and Shoe (its width under it, like
+ * (Wide)) with thin lines between, then a thin line and USUAL SIZES with Tops and Bottoms. Only
+ * what's there: height always; the rest only with the measurements switch (weight only with Show my
+ * weight). Each side's width follows how many items it has, and the words shrink on small phones
+ * instead of being cut off or scrolling sideways.
+ */
 function measurementsRow(s: Sizing | null): string {
   if (!s) return '';
-  const mens = s.section === 'mens';
-  const body: [string, string | null][] = [
-    ['Height', s.height_in != null ? height(s.height_in) : null],
-    ['Weight', s.weight_lb != null ? `${s.weight_lb} lb` : null],
-    [mens ? 'Chest' : 'Bust', inches(s.chest_in)],
-    ['Waist', inches(s.waist_in)],
-    ['Hips', inches(s.hips_in)],
-    ['Inseam', inches(s.inseam_in)],
-    ['Shoulders', inches(s.shoulders_in)],
-    ['Shoe', s.shoe_size != null ? String(s.shoe_size) + (s.shoe_width ? ` (${WIDTH[s.shoe_width] ?? s.shoe_width})` : '') : null],
-  ];
-  const sizes: [string, string | null][] = [
-    ['Tops', s.top_size ?? null],
-    ['Bottoms', s.bottom_letter_size || s.bottom_number_size || null],
-  ];
-  const list = (rows: [string, string | null][]) =>
-    rows.filter((r) => r[1] != null).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
-  const b = list(body);
-  const z = list(sizes);
-  if (!b && !z) return '';
+  type Cell = { label: string; value: string | null; note?: string };
+  const body: Cell[] = [
+    { label: 'Height', value: s.height_in != null ? height(s.height_in) : null },
+    { label: 'Weight', value: s.weight_lb != null ? `${s.weight_lb} lb` : null },
+    { label: s.section === 'mens' ? 'Chest' : 'Bust', value: inches(s.chest_in) },
+    { label: 'Waist', value: inches(s.waist_in) },
+    { label: 'Hips', value: inches(s.hips_in) },
+    { label: 'Inseam', value: inches(s.inseam_in) },
+    { label: 'Shoulders', value: inches(s.shoulders_in) },
+    {
+      label: 'Shoe',
+      value: s.shoe_size != null ? String(s.shoe_size) : null,
+      note: s.shoe_width ? `(${WIDTH[s.shoe_width] ?? s.shoe_width})` : undefined,
+    },
+  ].filter((c) => c.value != null);
+  const usual: Cell[] = [
+    { label: 'Tops', value: s.top_size ?? null },
+    { label: 'Bottoms', value: s.bottom_letter_size || s.bottom_number_size || null },
+  ].filter((c) => c.value != null);
+  if (!body.length && !usual.length) return '';
+  const cells = (list: Cell[]) =>
+    list
+      .map((c, i) => `${i ? '<span class="m-line" aria-hidden="true"></span>' : ''}<div class="m-cell">
+        <span class="m-label">${esc(c.label)}</span><span class="m-value${(c.value ?? '').length > 4 ? ' m-long' : ''}">${esc(c.value ?? '')}</span>${c.note ? `<span class="m-note">${esc(c.note)}</span>` : ''}
+      </div>`)
+      .join('');
+  // Each side's width (the page's security rules allow no inline styles, so a class per width).
+  const part = (title: string, list: Cell[], grow: string) =>
+    `<div class="m-part ${grow}">
+      <p class="m-title">${esc(title)}</p>
+      ${list.length ? `<div class="m-cells">${cells(list)}</div>` : '<p class="m-label">None yet</p>'}
+    </div>`;
   return `<div class="measures">
-    ${b ? `<div class="group"><p class="label">Measurements</p><dl>${b}</dl></div>` : ''}
-    ${z ? `<div class="group"><p class="label">Usual sizes</p><dl>${z}</dl></div>` : ''}
+    ${part('Measurements', body, `m-grow-${Math.max(body.length, 2)}`)}
+    ${usual.length ? `<span class="m-divider" aria-hidden="true"></span>${part('Usual sizes', usual, `m-usual-${usual.length}`)}` : ''}
   </div>`;
-}
-
-function linkText(url: string): string {
-  try {
-    const u = new URL(url);
-    return (u.host.replace(/^www\./, '') + u.pathname.replace(/\/$/, '')).slice(0, 40);
-  } catch {
-    return url.slice(0, 40);
-  }
 }
 
 function getMatched(appStoreUrl: string | null): string {
@@ -417,19 +428,14 @@ function profilePage(
         : `<div class="avatar initial" aria-hidden="true">${esc((profile.brand_name || profile.username).charAt(0).toUpperCase())}</div>`}
       <h1 class="name">${esc(name)}</h1>
       ${brand ? `<p class="handle"><span class="brand-badge">Brand</span> @${esc(profile.username)}</p>` : ''}
-      ${profile.bio ? `<p class="bio">${esc(profile.bio)}</p>` : ''}
-      ${profile.link && /^https:\/\//.test(profile.link)
-        ? `<p class="link"><a href="${esc(profile.link)}" rel="nofollow noopener ugc" target="_blank">${esc(linkText(profile.link))}</a></p>` : ''}
-      <p class="count-line">${profile.post_count} ${profile.post_count === 1 ? 'post' : 'posts'}</p>
+      ${/* No bio, link, or post count on web pages (December 2026); they stay in the app. */ ''}
       ${brand ? '' : measurementsRow(profile.sizing)}
     </section>
     <section class="posts" aria-label="Posts">
       ${cards || `<p class="empty-note">No posts yet.</p>`}
     </section>
     ${olderLink ? `<p class="older"><a class="button outline" href="${esc(olderLink)}">Older posts</a></p>` : ''}`;
-  const description = profile.bio?.trim()
-    ? profile.bio.trim().slice(0, 160)
-    : `Outfits from ${name} on Pivvy, with the height and size worn.`;
+  const description = `Outfits from ${name} on Pivvy, with the height and size worn.`;
   return {
     html: shell(
       {

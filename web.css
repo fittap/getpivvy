@@ -27,13 +27,29 @@
 .founding { background: var(--nude); color: #000000; }
 .brand-badge { background: #000000; color: #FFFFFF; }
 
-/* MEASUREMENTS and USUAL SIZES. */
-.measures { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; margin: 18px 0 0; padding: 14px 16px;
-            border: 1px solid var(--border); border-radius: 18px; }
-.measures .label { margin: 0 0 6px; font-size: 11px; }
-.measures dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 0; }
-.measures dt { font-size: 11px; color: var(--muted); }
-.measures dd { margin: 0; font-weight: 700; font-size: 17px; }
+/* MEASUREMENTS and USUAL SIZES: the app's card (MeasurementsCard). One rounded card in one row, the
+   two sides apart by a thin line, each item between thin lines. Sizes follow the card's width (cqi),
+   up to the app's own (labels 11, numbers 17 bold, notes 10), so it always fits a phone. The phone's
+   sans serif, like the app. */
+.measures { container-type: inline-size; display: flex; margin: 18px 0 0; padding: 8px 10px; border: 1px solid var(--border);
+            border-radius: 20px; text-align: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.m-part { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.m-grow-2 { flex: 2; } .m-grow-3 { flex: 3; } .m-grow-4 { flex: 4; } .m-grow-5 { flex: 5; }
+.m-grow-6 { flex: 6; } .m-grow-7 { flex: 7; } .m-grow-8 { flex: 8; }
+.m-usual-1 { flex: 1.4; } .m-usual-2 { flex: 2.4; }
+.m-divider { flex: none; width: 1px; background: var(--border); margin: 0 6px; }
+.m-title { margin: 0; padding: 0 2px; text-align: left; font-size: clamp(8px, 3.2cqi, 12px); font-weight: 700; letter-spacing: 0.4px;
+           text-transform: uppercase; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.m-cells { display: flex; }
+.m-cell { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 1px; }
+.m-line { flex: none; width: 1px; background: var(--border); margin: 2px 0; transform: scaleX(0.5); }
+.m-label, .m-value, .m-note { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.m-label { font-size: clamp(7px, 2.9cqi, 11px); color: var(--muted); }
+.m-value { font-size: clamp(10px, 4.4cqi, 17px); font-weight: 700; line-height: 1.35; color: var(--text); }
+.m-note { font-size: clamp(7px, 2.6cqi, 10px); color: var(--muted); }
+/* Longer numbers, like 246 lb, shrink a little more so they're never cut off (the app's adjustsFontSizeToFit). */
+.m-value.m-long { font-size: clamp(8px, 3.1cqi, 17px); line-height: calc(clamp(10px, 4.4cqi, 17px) * 1.35); }
 
 /* Posts. */
 .posts { margin-top: 28px; }
