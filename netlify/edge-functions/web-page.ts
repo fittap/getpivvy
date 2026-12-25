@@ -13,7 +13,8 @@
 //
 // Photos stay in Supabase's private storage: the page gets short-lived signed links, which only work
 // for photos of posts on a public page. Videos play from Mux. Shop buttons go through /go/
-// (web-go.ts), which counts the tap. Not searchable on Google (noindex).
+// (web-go.ts), which counts the tap. Each post with a product link has a shopping bag that opens
+// Shop this post, like the app (web.js). Not searchable on Google (noindex).
 
 const SUPABASE_URL = 'https://vcmgnqhxerrbdcdkpgfi.supabase.co';
 // The public key, the same one the website's forms use (forms.js). It can only do what the web_
@@ -25,7 +26,7 @@ const WAITLIST = SITE + '/#beta';
 const POSTS_PER_PAGE = 24;
 const PHOTO_LINK_SECONDS = 3600;
 const LOGO = SITE + '/images/logo.png?v=2';
-const ASSETS = 'v=1';
+const ASSETS = 'v=2';
 
 type Sizing = Record<string, unknown> & {
   height_in?: number; weight_lb?: number; section?: string;
@@ -36,6 +37,10 @@ type Sizing = Record<string, unknown> & {
 type Item = {
   index: number; item_type: string | null; brand: string | null; item_name: string | null;
   size_worn: string | null; size_worn_width: string | null; fit_verdict: string | null; shop: boolean;
+  // The item's own photo (Change photo in the app, or the store's photo copied when the link was read).
+  photo_path?: string | null;
+  // The store's own photo of the product, found by the daily job, for items without their own.
+  store_photo?: string | null;
 };
 type Framing = { x: number; y: number; zoom: number; aspect: number };
 type Post = {
@@ -83,45 +88,14 @@ async function signPhotos(bucket: string, paths: string[]): Promise<Map<string, 
 const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-const FIT: Record<string, string> = { sized_up: 'Sized up', true_to_size: 'True to size', sized_down: 'Sized down' };
 const WIDTH: Record<string, string> = { narrow: 'Narrow', regular: 'Regular', wide: 'Wide' };
-const SECTION: Record<string, string> = { womens: "Women's", mens: "Men's" };
 
 /** 66 -> 5'6" */
 const height = (inches: number) => `${Math.floor(inches / 12)}'${Math.round(inches % 12)}"`;
 const inches = (n: unknown) => (typeof n === 'number' ? `${n}"` : null);
 
-function shoe(s: Sizing): string | null {
-  if (s.shoe_size == null) return null;
-  const section = SECTION[String(s.shoe_size_section ?? s.section ?? '')];
-  return [`${section ? section + ' ' : ''}${s.shoe_size}`, s.shoe_width ? WIDTH[s.shoe_width] ?? s.shoe_width : null]
-    .filter(Boolean)
-    .join(', ');
-}
 
 /** The Body Specs list on a post, in the app's order. Only what's there. */
-function specRows(s: Sizing): [string, string][] {
-  const rows: [string, string | null][] = [
-    ['Height', s.height_in != null ? height(s.height_in) : null],
-    ['Tops', s.top_size ?? null],
-    ['Bottoms', s.bottom_letter_size ?? null],
-    ['Bottoms size', s.bottom_number_size || null],
-    ['Chest / bust', inches(s.chest_in)],
-    ['Waist', inches(s.waist_in)],
-    ['Hips', inches(s.hips_in)],
-    ['Inseam', inches(s.inseam_in)],
-    ['Shoulders', inches(s.shoulders_in)],
-    ['Shoes', shoe(s)],
-    ['Weight', s.weight_lb != null ? `${s.weight_lb} lb` : null],
-  ];
-  return rows.filter((r): r is [string, string] => r[1] != null);
-}
-
-const sizeTag = (it: Item) =>
-  it.size_worn ? `Size ${it.size_worn}${it.size_worn_width ? ' ' + (WIDTH[it.size_worn_width] ?? it.size_worn_width) : ''}` : null;
-
-const itemTypes = (t: string | null) => (t ? t.split(' · ').filter(Boolean) : []);
-
 // ---------- Framing (the same math as the app's lib/framing.ts, frame 4 wide by 5 tall) ----------
 
 const FRAME_RATIO = 1.25;
@@ -154,72 +128,167 @@ class Styles {
   }
 }
 
-function media(post: Post, links: Map<string, string>, styles: Styles, label: string): string {
-  const framing = Array.isArray(post.media_framing) ? post.media_framing : [];
+/** The photos or video, with `overlay` (the shopping bag) in the frame's bottom right corner. */
+function media(post: Post, links: Map<string, string>, styles: Styles, label: string, overlay: string): string {
+  const [frame, count] = mediaParts(post, links, styles, label);
+  return `<div class="media${post.media_type === 'video' ? ' is-video' : ''}">${frame}${overlay}</div>${count}`;
+}
+
+function mediaParts(post: Post, links: Map<string, string>, styles: Styles, label: string): [string, string] {
+  // Every post fills its 4:5 frame without stretching, cropped evenly from the center (December
+  // 2026), like the app: the poster's saved framing isn't used, so each one is the plain centered fill.
+  const framing: Framing[] = [];
   if (post.media_type === 'video' && post.mux_playback_id) {
     const id = encodeURIComponent(post.mux_playback_id);
-    return `<div class="frame">
+    return [`<div class="frame">
       <video class="${styles.frame(framing[0])}" muted loop playsinline preload="none"
         poster="https://image.mux.com/${id}/thumbnail.jpg?time=0&amp;width=720"
         data-src="https://stream.mux.com/${id}.m3u8" aria-label="${esc(label)}"></video>
       <button class="sound" type="button" aria-label="Turn sound on" aria-pressed="false"></button>
-    </div>`;
+    </div>`, ''];
   }
   const photos = post.photo_paths
     .map((path, i) => ({ src: links.get(path), i }))
     .filter((p): p is { src: string; i: number } => !!p.src);
-  if (!photos.length) return `<div class="frame empty"></div>`;
+  if (!photos.length) return [`<div class="frame empty"></div>`, ''];
   const slides = photos.map(
     (p, n) => `<div class="frame"><img class="${styles.frame(framing[p.i])}" src="${esc(p.src)}" ${n ? 'loading="lazy"' : ''}
       alt="${esc(photos.length > 1 ? `${label}, photo ${n + 1} of ${photos.length}` : label)}"></div>`,
   );
-  if (slides.length === 1) return slides[0];
-  return `<div class="carousel" tabindex="0" aria-label="${photos.length} photos">${slides.join('')}</div>
-    <p class="count" aria-hidden="true"><span>1</span> / ${photos.length}</p>`;
+  if (slides.length === 1) return [slides[0], ''];
+  return [`<div class="carousel" tabindex="0" aria-label="${photos.length} photos">${slides.join('')}</div>`,
+    `<p class="count" aria-hidden="true"><span>1</span> / ${photos.length}</p>`];
 }
 
-function itemBlock(it: Item, postId: string, title: boolean): string {
-  const tags = [sizeTag(it), it.fit_verdict ? FIT[it.fit_verdict] : null].filter(Boolean) as string[];
-  const kicker = [it.brand, ...itemTypes(it.item_type)].filter(Boolean).join(' · ');
-  return `<div class="item">
-    ${title ? '' : kicker ? `<p class="kicker">${esc(kicker)}</p>` : ''}
-    ${title ? '' : it.item_name ? `<p class="item-name">${esc(it.item_name)}</p>` : ''}
-    ${tags.length || it.shop ? `<div class="tags">${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}
-      ${it.shop ? `<a class="shop" href="/go/${esc(postId)}/${it.index}" rel="nofollow noopener">Shop</a>` : ''}</div>` : ''}
-  </div>`;
+// ---------- Shop this post (like the app's, components/ProductsSheet.tsx) ----------
+
+const BAG_ICON = `<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor"
+  stroke-width="1.7" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>`;
+const ARROW_ICON = `<svg class="shop-arrow" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none"
+  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>`;
+
+/** An item's pictures, best first: its own photo (Change photo, or copied from the store), then the store's. */
+function itemPictures(it: Item, links: Map<string, string>): string[] {
+  const own = it.photo_path ? links.get(it.photo_path) : undefined;
+  return [own, it.store_photo ?? undefined].filter((u): u is string => !!u && u.startsWith('https://'));
 }
 
-function postCard(post: Post, profile: Profile, links: Map<string, string>, styles: Styles): string {
+/** The pictures to try if the first one doesn't load (web.js moves on to the next). */
+function nextPictures(next: string[]): string {
+  return next.length ? `data-next="${esc(next.join(' '))}"` : '';
+}
+
+/** The post's own picture, the last choice: its first photo, or the video's first frame. */
+function postPicture(post: Post, links: Map<string, string>): string | undefined {
+  if (post.media_type === 'video') {
+    return post.mux_playback_id ? `https://image.mux.com/${encodeURIComponent(post.mux_playback_id)}/thumbnail.jpg?time=0&width=360` : undefined;
+  }
+  return post.photo_paths.map((p) => links.get(p)).find((u): u is string => !!u);
+}
+
+/**
+ * Every product on the post once, like the app: pieces with the same brand and name (an older set
+ * saved as a Top and Pants) are one product, opened through the first piece's Shop link.
+ */
+function sheetRows(items: Item[]): { item: Item; pieces: Item[] }[] {
+  const rows: { item: Item; pieces: Item[] }[] = [];
+  const byKey = new Map<string, Item[]>();
+  for (const it of items) {
+    const key = it.brand || it.item_name ? `${it.brand ?? ''}|${it.item_name ?? ''}` : null;
+    const same = key ? byKey.get(key) : undefined;
+    if (same) {
+      same.push(it);
+      continue;
+    }
+    const pieces = [it];
+    if (key) byKey.set(key, pieces);
+    rows.push({ item: it, pieces });
+  }
+  return rows;
+}
+
+const sheetId = (post: Post) => `shop-${post.id}`;
+const hasShop = (post: Post) => (post.items ?? []).some((i) => i.shop);
+
+/** The shopping bag in the photo's or video's bottom right corner, like the app, on posts with a link. */
+function shopBag(post: Post): string {
+  if (!hasShop(post)) return '';
+  return `<button class="bag" type="button" data-sheet="${esc(sheetId(post))}" aria-haspopup="dialog"
+    aria-label="Shop this post">${BAG_ICON}</button>`;
+}
+
+/**
+ * Shop this post, like the app: a sheet that slides up from the bottom over the dimmed page, with a
+ * drag handle and an X (web.js moves it). It lists each item with a link: its picture (its own photo,
+ * else the store's, else the post's own), the brand in bold, the item name, and an arrow; tapping a
+ * row opens the store through /go/ (the tap is counted). Any number of items; the list scrolls.
+ */
+function shopSheet(post: Post, links: Map<string, string>): string {
   const items = post.items ?? [];
-  const several = items.length > 1;
-  const first = items[0];
-  const caption = post.caption?.trim() || '';
-  // The headline, like the app: the item name; or else a short caption (then not repeated); or else
-  // "Recommended". Posts with several items use a short caption or "Recommended".
-  const shortCaption = caption && caption.length <= 80 && !caption.includes('\n') ? caption : '';
-  const headline = (!several && first?.item_name) || shortCaption || 'Recommended';
-  const captionShown = headline === caption ? '' : caption;
-  const kicker = several
-    ? items.flatMap((i) => itemTypes(i.item_type)).filter((t, i, all) => all.indexOf(t) === i).join(' · ')
-    : [first?.brand, ...itemTypes(first?.item_type ?? null)].filter(Boolean).join(' · ');
-  const s = post.sizing;
-  const who = profile.account_type === 'brand'
-    ? ['Worn by ' + (post.model_name ?? 'model'), s?.height_in != null ? height(s.height_in) : null].filter(Boolean).join(' · ')
-    : s?.height_in != null ? `Height ${height(s.height_in)}` : '';
-  const rows = s ? specRows(s) : [];
-  const label = [headline, first?.brand ? `by ${first.brand}` : ''].filter(Boolean).join(' ');
+  if (!hasShop(post)) return '';
+  const id = sheetId(post);
+  const fallback = postPicture(post, links);
+  const rows = sheetRows(items.filter((i) => i.shop)).map(({ item }) => {
+    const pictures = [...itemPictures(item, links), ...(fallback ? [fallback] : [])];
+    const [picture, ...next] = pictures;
+    const thumb = picture
+      ? `<span class="shop-thumb"><img src="${esc(picture)}" ${nextPictures(next)} data-brand="${esc(item.brand ?? '')}" loading="lazy" alt=""></span>`
+      : `<span class="shop-thumb empty">${esc(item.brand ?? '')}</span>`;
+    const words = `<span class="shop-words">
+        ${item.brand ? `<span class="shop-brand">${esc(item.brand)}</span>` : ''}
+        ${item.item_name ? `<span class="shop-name">${esc(item.item_name)}</span>` : ''}
+      </span>`;
+    return `<li><a class="shop-row" href="/go/${esc(post.id)}/${item.index}" rel="nofollow noopener">${thumb}${words}${ARROW_ICON}</a></li>`;
+  });
+  return `<dialog class="shop-sheet" id="${esc(id)}" aria-labelledby="${esc(id)}-title">
+      <div class="sheet-dim" aria-hidden="true"></div>
+      <div class="sheet-inner">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <h2 class="sheet-title" id="${esc(id)}-title">Shop this post</h2>
+          <button class="sheet-close" type="button" aria-label="Close">✕</button>
+        </div>
+        <ul class="shop-list">${rows.join('')}</ul>
+      </div>
+    </dialog>`;
+}
 
+/**
+ * The name strip under the photo or video, like the app: the round profile photo, the name (the
+ * @username; the model's name on brand posts), and the body line on one row: 5'6" | BUST 34" |
+ * WAIST 28" | HIPS 38" (only what the post's sizing shows; measurements only with the switch on).
+ */
+function nameStrip(post: Post, profile: Profile, avatar: string | undefined): string {
+  const s = post.sizing;
+  const brand = profile.account_type === 'brand';
+  const name = brand ? post.model_name || profile.brand_name || profile.username : '@' + profile.username;
+  const body = s
+    ? [
+        s.height_in != null ? height(s.height_in) : null,
+        s.chest_in != null ? `${s.section === 'mens' ? 'Chest' : 'Bust'} ${inches(s.chest_in)}` : null,
+        s.waist_in != null ? `Waist ${inches(s.waist_in)}` : null,
+        s.hips_in != null ? `Hips ${inches(s.hips_in)}` : null,
+      ].filter((x): x is string => !!x)
+    : [];
+  const initial = (brand ? profile.brand_name || profile.username : profile.username).charAt(0).toUpperCase();
+  return `<div class="strip">
+      ${avatar ? `<img class="strip-avatar" src="${esc(avatar)}" alt="">` : `<span class="strip-avatar initial" aria-hidden="true">${esc(initial)}</span>`}
+      <div class="strip-words">
+        <p class="strip-name">${esc(name)}</p>
+        ${body.length ? `<p class="strip-body">${body.map((b) => `<span>${esc(b)}</span>`).join('<span class="bar" aria-hidden="true">|</span>')}</p>` : ''}
+      </div>
+    </div>`;
+}
+
+/** A post, like the app's: the photos or video with the bag, then only the name strip. */
+function postCard(post: Post, profile: Profile, links: Map<string, string>, styles: Styles, avatar: string | undefined): string {
+  const first = post.items?.[0];
+  // Read aloud for the photo or video only (nothing about it shows as words on the page).
+  const label = [first?.item_name || post.caption?.trim() || 'A post', first?.brand ? `by ${first.brand}` : ''].filter(Boolean).join(' ');
   return `<article class="post">
-    ${media(post, links, styles, label)}
-    <div class="info">
-      <p class="kicker">${esc(kicker || 'Recommended')}</p>
-      <h2 class="headline">${esc(headline)}</h2>
-      ${who ? `<p class="who">${esc(who)}</p>` : ''}
-      ${several ? items.map((it) => itemBlock(it, post.id, false)).join('') : first ? itemBlock(first, post.id, true) : ''}
-      ${captionShown ? `<p class="caption">${esc(captionShown)}</p>` : ''}
-      ${rows.length > 1 ? `<details class="specs"><summary>Body Specs</summary>
-        <dl>${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></details>` : ''}
-    </div>
+    ${media(post, links, styles, label, shopBag(post))}
+    ${nameStrip(post, profile, avatar)}
+    ${shopSheet(post, links)}
   </article>`;
 }
 
@@ -293,7 +362,7 @@ function shell(meta: Meta, body: string, styleBlock: string): string {
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css?v=6">
   <link rel="stylesheet" href="/web.css?${ASSETS}">
   ${styleBlock ? `<style>${styleBlock}</style>` : ''}
@@ -338,7 +407,7 @@ function profilePage(
   const styles = new Styles();
   const brand = profile.account_type === 'brand';
   const name = brand ? profile.brand_name || '@' + profile.username : '@' + profile.username;
-  const cards = posts.map((p) => postCard(p, profile, links, styles)).join('');
+  const cards = posts.map((p) => postCard(p, profile, links, styles, avatar)).join('');
   const body = `
     ${getMatched(wp.app_store_url)}
     <p class="app-note">Matches and Find my size are in the Pivvy app, using your own measurements.</p>
@@ -393,7 +462,8 @@ async function htmlResponse(html: string, status: number, styleBlock: string): P
     "script-src 'self'",
     `style-src 'self' https://fonts.googleapis.com${styleHash}`,
     'font-src https://fonts.gstatic.com',
-    `img-src 'self' ${SUPABASE_URL} https://image.mux.com`,
+    // Store photos in Shop this post load from each store's own website.
+    `img-src 'self' ${SUPABASE_URL} https://image.mux.com https:`,
     "media-src 'self' blob: https://stream.mux.com https://*.mux.com",
     'connect-src https://stream.mux.com https://*.mux.com',
     "worker-src 'self' blob:",
@@ -483,10 +553,16 @@ export default async (request: Request): Promise<Response> => {
   }
 
   const photoPaths = posts.flatMap((p) => (p.media_type === 'photos' ? p.photo_paths : []));
+  // Item photos are kept with profile photos (in the creator's own folder).
+  const itemPhotoPaths = posts.flatMap((p) => (p.items ?? []).map((i) => i.photo_path).filter((x): x is string => !!x));
   const [links, avatars] = await Promise.all([
     signPhotos('post-photos', photoPaths),
-    signPhotos('profile-photos', wp.profile.avatar_path ? [wp.profile.avatar_path] : []),
+    signPhotos('profile-photos', [...(wp.profile.avatar_path ? [wp.profile.avatar_path] : []), ...itemPhotoPaths]),
   ]);
+  for (const path of itemPhotoPaths) {
+    const link = avatars.get(path);
+    if (link) links.set(path, link);
+  }
   const last = posts[posts.length - 1];
   const older = posts.length === POSTS_PER_PAGE && last
     ? `/@${wp.profile.username}?before=${encodeURIComponent(last.created_at)}`

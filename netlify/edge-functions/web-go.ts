@@ -38,7 +38,7 @@ function back(request: Request): Response {
 
 export default async (request: Request, context: { ip?: string }): Promise<Response> => {
   if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
-  const match = new URL(request.url).pathname.match(/^\/go\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/(\d)\/?$/i);
+  const match = new URL(request.url).pathname.match(/^\/go\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/(\d{1,4})\/?$/i);
   if (!match) return go(SITE + '/');
   if (ROBOTS.test(request.headers.get('user-agent') ?? '')) return go(SITE + '/');
 

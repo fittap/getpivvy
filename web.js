@@ -2,7 +2,8 @@
 // muted, when most of it is on screen, and pauses when it scrolls away; only one plays at a time.
 // The speaker button turns sound on or off for every video on the page. Photo carousels show which
 // photo you're on. Safari plays Mux videos by itself; other browsers load the video player library
-// (js/hls-1.5.17.min.js, kept on this site) the first time a video needs it.
+// (js/hls-1.5.17.min.js, kept on this site) the first time a video needs it. The shopping bag opens
+// Shop this post.
 
 (function () {
   var videos = Array.prototype.slice.call(document.querySelectorAll('video[data-src]'));
@@ -99,6 +100,96 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && current) current.pause();
   });
+
+  // Shop this post, like the app: the bag slides its sheet up over the dimmed page. It slides back
+  // down with the X, a tap on the dimmed page, Escape, or a swipe down (on the list only once it's
+  // scrolled to the top, so the list still scrolls).
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.bag[data-sheet]').forEach(function (bag) {
+    var sheet = document.getElementById(bag.getAttribute('data-sheet'));
+    if (!sheet || typeof sheet.showModal !== 'function') return;
+    var panel = sheet.querySelector('.sheet-inner');
+    var list = sheet.querySelector('.shop-list');
+    var closing = null;
+
+    function open() {
+      if (closing) { clearTimeout(closing); closing = null; }
+      if (!sheet.open) sheet.showModal();
+      panel.style.transform = '';
+      void panel.offsetHeight; // start from below the screen
+      sheet.classList.add('showing');
+    }
+    function close() {
+      if (!sheet.open || closing) return;
+      sheet.classList.remove('showing');
+      panel.classList.remove('dragging');
+      panel.style.transform = '';
+      closing = setTimeout(function () { closing = null; sheet.close(); }, reduceMotion ? 0 : 340);
+    }
+
+    bag.addEventListener('click', open);
+    sheet.querySelector('.sheet-close').addEventListener('click', close);
+    sheet.querySelector('.sheet-dim').addEventListener('click', close);
+    sheet.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+
+    // Swiping down.
+    var startY = 0, lastY = 0, lastT = 0, speed = 0, dragging = false, canDrag = false;
+    panel.addEventListener('touchstart', function (e) {
+      startY = lastY = e.touches[0].clientY;
+      lastT = Date.now();
+      speed = 0;
+      dragging = false;
+      canDrag = !list.contains(e.target) || list.scrollTop <= 0;
+    }, { passive: true });
+    panel.addEventListener('touchmove', function (e) {
+      var y = e.touches[0].clientY;
+      var dy = y - startY;
+      var now = Date.now();
+      speed = (y - lastY) / Math.max(1, now - lastT);
+      lastY = y;
+      lastT = now;
+      if (!dragging) {
+        if (!canDrag || dy <= 4) { canDrag = canDrag && dy >= 0; return; }
+        dragging = true;
+        panel.classList.add('dragging');
+      }
+      e.preventDefault();
+      panel.style.transform = 'translateY(' + Math.max(0, dy) + 'px)';
+    }, { passive: false });
+    panel.addEventListener('touchcancel', function () {
+      dragging = false;
+      panel.classList.remove('dragging');
+      panel.style.transform = '';
+    });
+    panel.addEventListener('touchend', function () {
+      if (!dragging) return;
+      dragging = false;
+      panel.classList.remove('dragging');
+      var dy = lastY - startY;
+      if (dy > Math.min(120, panel.offsetHeight * 0.25) || speed > 0.5) close();
+      else panel.style.transform = '';
+    });
+  });
+
+  // Item pictures: if one doesn't load (like a store photo that moved), try the next; if none
+  // loads, a plain white box with the brand's name.
+  document.addEventListener('error', function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== 'IMG' || !img.closest('.shop-thumb')) return;
+    var next = (img.getAttribute('data-next') || '').split(' ').filter(Boolean);
+    if (next.length) {
+      img.setAttribute('data-next', next.slice(1).join(' '));
+      img.src = next[0];
+      return;
+    }
+    var box = img.closest('.shop-thumb');
+    if (box) {
+      box.classList.add('empty');
+      box.textContent = img.getAttribute('data-brand') || '';
+    } else {
+      img.remove();
+    }
+  }, true);
 
   // Carousels: "2 / 3" under the photos.
   document.querySelectorAll('.carousel').forEach(function (c) {

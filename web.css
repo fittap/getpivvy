@@ -38,6 +38,12 @@
 /* Posts. */
 .posts { margin-top: 28px; }
 .post { margin: 0 0 36px; }
+/* The media, with the shopping bag in its bottom right corner. */
+.media { position: relative; }
+.bag { position: absolute; right: 12px; bottom: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0;
+       background: rgba(0, 0, 0, 0.55); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+/* On videos, on the speaker's row just to its left, so they never stack. */
+.media.is-video .bag { right: 56px; }
 .frame { position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 18px; background: #F2F2F2; }
 .frame img, .frame video { display: block; }
 .frame .fill { width: 100%; height: 100%; object-fit: cover; }
@@ -50,28 +56,63 @@
          background: rgba(0, 0, 0, 0.45) url("images/sound-off.svg") center / 18px no-repeat; }
 .sound[aria-pressed="true"] { background-image: url("images/sound-on.svg"); }
 
-.info { padding: 12px 2px 0; }
+.info { padding: 10px 2px 0; }
+/* The name strip under the media, like the app: photo, name, and the body line on one row. */
+.strip { display: flex; align-items: center; gap: 10px; padding: 12px 2px 0; }
+.strip-avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border);
+                background: var(--card); }
+.strip-avatar.initial { display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.strip-words { min-width: 0; }
+.strip-name { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.strip-body { margin: 1px 0 0; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; white-space: nowrap;
+              overflow: hidden; text-overflow: ellipsis; }
+.strip-body .bar { color: var(--muted); margin: 0 6px; font-weight: 400; }
 .kicker { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
 .headline { font-size: 19px; font-weight: 700; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
 .who { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
-.item { margin-top: 10px; }
-.item + .item { border-top: 1px solid var(--border); padding-top: 10px; }
-.item-name { font-weight: 700; margin: 0; }
-.tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
-.tag { font-size: 13px; border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; }
-.shop { font-size: 13px; font-weight: 700; text-decoration: none; color: var(--text); border: 1px solid var(--text);
-        border-radius: 999px; padding: 4px 16px; }
 .caption { font-size: 15px; margin: 10px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
 
-/* Body Specs: tap to open the sizing list, like the app. */
-.specs { margin-top: 12px; }
-.specs summary { display: inline-block; cursor: pointer; list-style: none; font-size: 11px; font-weight: 700; letter-spacing: 1.6px;
-                 text-transform: uppercase; border: 1px solid var(--text); border-radius: 999px; padding: 5px 12px; }
-.specs summary::-webkit-details-marker { display: none; }
-.specs dl { margin: 10px 0 0; }
-.specs dl div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
-.specs dt { font-size: 11px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); }
-.specs dd { margin: 0; }
+/* Shop this post: a sheet that slides up from the bottom, like the app's. Any number of items: the
+   list scrolls inside it. */
+/* Inside the sheet, the phone's clean sans serif, like the app (the title stays Playfair italic). */
+.shop-sheet { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.shop-sheet { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
+              border: 0; background: transparent; color: var(--text); overflow: hidden; }
+.shop-sheet::backdrop { background: transparent; }
+.sheet-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.4); opacity: 0; transition: opacity 0.3s ease; }
+.sheet-inner { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px; max-height: 85vh; max-height: 85dvh;
+               display: flex; flex-direction: column; background: var(--bg); border-radius: 22px 22px 0 0;
+               box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12); transform: translateY(100%);
+               transition: transform 0.34s cubic-bezier(0.22, 0.9, 0.3, 1); touch-action: pan-y; }
+.shop-sheet.showing .sheet-dim { opacity: 1; }
+.shop-sheet.showing .sheet-inner { transform: translateY(0); }
+/* While a finger drags it down, it follows the finger. */
+.sheet-inner.dragging { transition: none; }
+@media (prefers-reduced-motion: reduce) { .sheet-dim, .sheet-inner { transition: none; } }
+body:has(.shop-sheet[open]) { overflow: hidden; }
+.sheet-handle { width: 40px; height: 5px; border-radius: 3px; background: #CCCCCC; margin: 10px auto 4px; flex: none; }
+/* The same sizes as the app's sheet (components/ProductsSheet.tsx): 24 at the sides, the title in
+   Playfair Display italic, rows 10 apart with 16 between the photo and the words. */
+.sheet-head { position: relative; padding: 6px 24px 8px; flex: none; }
+.sheet-title { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 400; font-size: 26px;
+               line-height: 34px; margin: 0; }
+.sheet-close { position: absolute; top: 8px; right: 24px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border);
+               background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; padding: 0; }
+.shop-list { list-style: none; margin: 0; padding: 0 24px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto;
+             overscroll-behavior: contain; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; }
+.shop-row { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border);
+            color: inherit; text-decoration: none; }
+.shop-thumb { flex: none; width: 88px; aspect-ratio: 1; border-radius: 9px; overflow: hidden; background: #F2F2F2;
+              display: flex; align-items: center; justify-content: center; }
+.shop-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* No picture loaded at all: plain white with a thin border and the brand's name. */
+.shop-thumb.empty { background: var(--card); border: 1px solid var(--border); font-size: 8px; font-weight: 600; letter-spacing: 1px;
+                    text-transform: uppercase; text-align: center; padding: 4px; line-height: 1.3; overflow-wrap: anywhere; }
+.shop-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.shop-brand { font-size: 15px; font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-name { font-size: 14px; line-height: 1.35; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.shop-arrow { flex: none; color: var(--muted); }
+
 
 .empty-note { text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: 18px; padding: 28px 16px; }
 .older { text-align: center; }
