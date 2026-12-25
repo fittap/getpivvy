@@ -26,7 +26,7 @@ const WAITLIST = SITE + '/#beta';
 const POSTS_PER_PAGE = 24;
 const PHOTO_LINK_SECONDS = 3600;
 const LOGO = SITE + '/images/logo.png?v=2';
-const ASSETS = 'v=3';
+const ASSETS = 'v=4';
 
 type Sizing = Record<string, unknown> & {
   height_in?: number; weight_lb?: number; section?: string;
@@ -326,7 +326,7 @@ function measurementsRow(s: Sizing | null): string {
   const cells = (list: Cell[]) =>
     list
       .map((c, i) => `${i ? '<span class="m-line" aria-hidden="true"></span>' : ''}<div class="m-cell">
-        <span class="m-label">${esc(c.label)}</span><span class="m-value${(c.value ?? '').length > 4 ? ' m-long' : ''}">${esc(c.value ?? '')}</span>${c.note ? `<span class="m-note">${esc(c.note)}</span>` : ''}
+        <span class="m-label">${esc(c.label)}</span><span class="m-value">${esc(c.value ?? '')}</span>${c.note ? `<span class="m-note">${esc(c.note)}</span>` : ''}
       </div>`)
       .join('');
   // Each side's width (the page's security rules allow no inline styles, so a class per width).

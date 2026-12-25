@@ -191,6 +191,39 @@
     }
   }, true);
 
+  // The measurements card: like the app's adjustsFontSizeToFit, the labels, numbers, and notes each
+  // shrink together (all labels the same size, all numbers the same size) until none is cut off.
+  // Runs when the page and its font are ready, and again when the screen turns or resizes.
+  function fitMeasures() {
+    document.querySelectorAll('.measures').forEach(function (card) {
+      ['.m-title', '.m-label', '.m-value', '.m-note'].forEach(function (kind) {
+        var els = Array.prototype.slice.call(card.querySelectorAll(kind));
+        els.forEach(function (el) { el.style.fontSize = ''; });
+        for (var round = 0; round < 6; round++) {
+          var ratio = 1;
+          els.forEach(function (el) {
+            if (el.scrollWidth > el.clientWidth + 0.5) ratio = Math.min(ratio, el.clientWidth / el.scrollWidth);
+          });
+          if (ratio >= 1) break;
+          els.forEach(function (el) {
+            var size = parseFloat(getComputedStyle(el).fontSize);
+            el.style.fontSize = Math.max(6, Math.floor(size * ratio * 2) / 2 - (round ? 0.5 : 0)) + 'px';
+          });
+        }
+      });
+    });
+  }
+  if (document.querySelector('.measures')) {
+    fitMeasures();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMeasures);
+    window.addEventListener('load', fitMeasures);
+    var fitTimer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(fitTimer);
+      fitTimer = setTimeout(fitMeasures, 100);
+    });
+  }
+
   // Carousels: "2 / 3" under the photos.
   document.querySelectorAll('.carousel').forEach(function (c) {
     var count = c.nextElementSibling && c.nextElementSibling.querySelector('span');
